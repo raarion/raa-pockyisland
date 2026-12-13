@@ -1,0 +1,83 @@
+{
+  "schema": "raa.phase0.probe/1",
+  "generated_at_utc": "unix:1797184163",
+  "host": {
+    "os": "Linux Mint 22.3",
+    "kernel": "7.0.0-28-generic",
+    "session_type": "x11",
+    "desktop": "XFCE",
+    "display": ":0.0",
+    "xserver_vendor": "The X.Org Foundation",
+    "xserver_version": "11.0"
+  },
+  "checks": [
+    {
+      "id": "V-01",
+      "name": "X11 connect",
+      "status": "PASS",
+      "detail": "display=:0.0 vendor=The X.Org Foundation protocol=11.0",
+      "mandatory": true
+    },
+    {
+      "id": "V-02",
+      "name": "Primary monitor geometry",
+      "status": "PASS",
+      "detail": "randr: 1366x768 at (0,0) — 1 monitor(s)",
+      "mandatory": true
+    },
+    {
+      "id": "V-03",
+      "name": "Compositor present",
+      "status": "PASS",
+      "detail": "_NET_WM_CM_S0 owned by window 0x800336 (xfwm4 running)",
+      "mandatory": true
+    },
+    {
+      "id": "V-04",
+      "name": "EWMH atoms advertised",
+      "status": "PASS",
+      "detail": "10/10 required atoms advertised in _NET_SUPPORTED",
+      "mandatory": true
+    },
+    {
+      "id": "V-05",
+      "name": "Event-driven window list",
+      "status": "PASS",
+      "detail": "PropertyNotify delivered in 1145 us; _NET_CLIENT_LIST currently lists 6 window(s)",
+      "mandatory": true
+    },
+    {
+      "id": "V-06",
+      "name": "Fullscreen detection",
+      "status": "PASS",
+      "detail": "scan of 6 window(s) via _NET_WM_STATE succeeded; 0 fullscreen now",
+      "mandatory": true
+    },
+    {
+      "id": "V-07",
+      "name": "Global pointer readable",
+      "status": "PASS",
+      "detail": "pointer at (658, 662), over window 0x8010e9 (); XQueryPointer avg 128 us / peak 170 us over 200 round-trips",
+      "mandatory": true
+    },
+    {
+      "id": "V-08",
+      "name": "HiDPI scale factor",
+      "status": "PASS",
+      "detail": "Xft.dpi≈96 → scale factor 1.00 (all UI sizes must be multiplied by this)",
+      "mandatory": true
+    },
+    {
+      "id": "V-09",
+      "name": "Process resource baseline",
+      "status": "PASS",
+      "detail": "probe RSS = 2.4 MiB (product budget is 150–250 MiB for 5–8 widgets, §14)",
+      "mandatory": false
+    }
+  ],
+  "pointer_latency_us": 128,
+  "notes": [
+    "screen geometry: 1366x768 monitors=1 primary=1366x768+0,0",
+    "This probe is read-only. It creates and deletes one throwaway root property, and restores the root event mask."
+  ]
+}
