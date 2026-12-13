@@ -1,0 +1,207 @@
+name: CI
+
+# Quality gate for every push and pull request.
+# Mirrors Raa-PockyIsland.md §12: format, lint, unit tests, dependency audit,
+# and the Phase 0 probe must all pass before a branch can merge.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Cancel superseded runs on the same ref — saves CI minutes.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Rust: the Phase 0 spike. Formatting, lints, tests, and a headless run of
+  # the probe against a virtual X server with the EWMH fixture.
+  # ---------------------------------------------------------------------------
+  spike:
+    name: spike / build · lint · test · probe
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache cargo registry and build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: spike
+
+      - name: Install X11 test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xvfb x11-utils libx11-dev libxcb1-dev pkg-config
+
+      - name: cargo fmt --check
+        working-directory: spike
+        run: cargo fmt --all --check
+
+      - name: cargo clippy (warnings are errors)
+        working-directory: spike
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: cargo test
+        working-directory: spike
+        run: cargo test --all-targets --verbose
+
+      - name: Build release binaries
+        working-directory: spike
+        run: cargo build --release
+
+      - name: Phase 0 probe — headless smoke run
+        run: |
+          xvfb-run -a -s "-screen 0 2560x1440x24" \
+            spike/target/release/raa-phase0-probe --json reports/ci-headless.json
+        # A headless Xvfb has no window manager, so EWMH checks are expected to
+        # WARN. A FAIL on a mandatory check should break the build.
+
+      - name: Upload probe report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase0-probe-report
+          path: reports/*.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  # ---------------------------------------------------------------------------
+  # Dependency advisories. Fails the build on a *known vulnerable* dependency —
+  # a cheap, real gate rather than a decorative badge.
+  # ---------------------------------------------------------------------------
+  audit:
+    name: security / cargo audit
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+
+      - name: Audit dependencies
+        working-directory: spike
+        run: cargo audit --deny warnings
+
+  # ---------------------------------------------------------------------------
+  # Shell scripts: syntax check only. We deliberately do not claim shellcheck
+  # compliance in CI until it is clean locally.
+  # ---------------------------------------------------------------------------
+  scripts:
+    name: scripts / syntax
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: bash -n on every script
+        run: |
+          set -e
+          shopt -s nullglob
+          files=(scripts/*.sh scripts/lib/*.sh)
+          printf 'checking %d script(s)\n' "${#files[@]}"
+          for f in "${files[@]}"; do
+            bash -n "$f"
+            printf '  ok %s\n' "$f"
+          done
+
+  # ---------------------------------------------------------------------------
+  # Workspace browser: stdlib Python tool. Unit tests lock the regressions that
+  # matter most (ZIP dropping .github/, path traversal).
+  # ---------------------------------------------------------------------------
+  browser:
+    name: tools / workspace-browser
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Byte-compile
+        run: python3 -m py_compile tools/workspace-browser/server.py
+
+      - name: Unit tests
+        run: python3 tools/workspace-browser/test_server.py
+
+  # ---------------------------------------------------------------------------
+  # Documentation: internal relative links must resolve. Broken docs rot fast.
+  # ---------------------------------------------------------------------------
+  docs:
+    name: docs / internal links
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify relative markdown links resolve
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, re, sys
+
+          root = pathlib.Path(".")
+          pattern = re.compile(r"\[[^\]]+\]\((?!https?:|mailto:|#)([^)#]+)(?:#[^)]*)?\)")
+          broken = []
+
+          files = [p for p in root.rglob("*.md")
+                   if not any(part in {".git", "node_modules", "target", "reports"} for part in p.parts)]
+
+          for md in files:
+              text = md.read_text(encoding="utf-8", errors="replace")
+              # ignore fenced code blocks so shell snippets don't trip the check
+              text = re.sub(r"```.*?```", "", text, flags=re.S)
+              for target in pattern.findall(text):
+                  target = target.strip()
+                  if not target:
+                      continue
+                  resolved = (md.parent / target).resolve()
+                  if not resolved.exists():
+                      broken.append(f"{md}: -> {target}")
+
+          if broken:
+              print("Broken relative links:")
+              for b in broken:
+                  print("  " + b)
+              sys.exit(1)
+          print(f"OK — {len(files)} markdown file(s) scanned, no broken relative links.")
+          PY
+
+  # ---------------------------------------------------------------------------
+  # Single required status for branch protection to point at.
+  # ---------------------------------------------------------------------------
+  gate:
+    name: quality gate
+    runs-on: ubuntu-24.04
+    needs: [spike, audit, scripts, docs, browser]
+    if: always()
+    steps:
+      - name: Aggregate result
+        run: |
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "true" ]; then
+            echo "::error::One or more quality gates failed."
+            exit 1
+          fi
+          echo "All quality gates passed."

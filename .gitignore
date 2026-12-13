@@ -1,0 +1,43 @@
+# ---- Rust ----
+/spike/target/
+**/*.rs.bk
+*.pdb
+
+# ---- Node / frontend (Phase 1+) ----
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+dist/
+.vite/
+*.tsbuildinfo
+
+# ---- Tauri (Phase 1+) ----
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# ---- Local tool runtime state ----
+/.run/
+*.pid
+
+# ---- Local probe output ----
+/reports/local/
+*.probe.json
+
+# ---- Editors / OS ----
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# ---- Secrets (never commit) ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.gh-token

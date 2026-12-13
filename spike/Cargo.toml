@@ -1,0 +1,30 @@
+[package]
+name = "raa-phase0-spike"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.77"
+description = "Phase 0 technical validation spike for Raa-PockyIsland (read-only probes: X11, compositor, HiDPI, resources)"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "raa-phase0-probe"
+path = "src/main.rs"
+
+[dependencies]
+# X11 wire-protocol client: pointer position, EWMH property reads, PropertyNotify events.
+# unsafe-code is required by x11rb's default connection setup path; we never write unsafe ourselves.
+x11rb = { version = "0.14", features = ["allow-unsafe-code", "randr"] }
+# Reading /proc for memory + CPU baseline. No unsafe.
+libc = "0.2"
+# Structured JSON report writing (kept dependency-light on purpose).
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "z"
+strip = true
+
+[[bin]]
+name = "raa-ewmh-fixture"
+path = "src/bin/ewmh_fixture.rs"
