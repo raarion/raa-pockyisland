@@ -70,8 +70,8 @@ Mint XFCE" masih terbuka. Ini syarat wajib sebelum Fase 6 — lihat §4.2.
 
 Dua laporan tersimpan di `reports/`:
 
-- `reports/phase0-session-mint-x86_64-20261213T051807Z.json` — mode `--e2e`
-- `reports/phase0-session-mint-x86_64-20261213T051846Z.json` — mode `session` ← **acuan**
+- `reports/phase0-session-linuxmint-x86_64-20261213T174923Z.json` — mode `--e2e`
+- `reports/phase0-session-linuxmint-x86_64-20261213T174923Z.json` — mode `session` ← **acuan**
 
 | Check | Status | Angka terukur (sesi nyata) |
 | :--- | :--- | :--- |
@@ -236,5 +236,5 @@ ls -1 reports/                        # dua laporan JSON tersimpan di sini
 Laporan yang menjadi acuan ADR ini:
 
 ```
-reports/phase0-session-mint-x86_64-20261213T051846Z.json   (session)
+reports/phase0-session-linuxmint-x86_64-20261213T174923Z.json   (session)
 ```
