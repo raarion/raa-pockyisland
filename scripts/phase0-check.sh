@@ -51,7 +51,8 @@ FIXTURE="$SPIKE/target/release/raa-ewmh-fixture"
 ok "probe siap: $PROBE"
 
 mkdir -p "$OUT_DIR"
-REPORT="$OUT_DIR/phase0-report-$(safe_hostname)-$(stamp).json"
+# Nama berkas sengaja bebas PII: keluarga distro + arsitektur, bukan hostname.
+REPORT="$OUT_DIR/phase0-session-$(safe_slug)-$(stamp).json"
 
 # --- 2. Run ----------------------------------------------------------------
 run_session() {

@@ -1,0 +1,18 @@
+# Normalise line endings — shell scripts and Rust must keep LF on Windows clones.
+* text=auto eol=lf
+*.sh   text eol=lf
+*.rs   text eol=lf
+*.toml text eol=lf
+*.yml  text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+
+# Binary safety: never diff, never convert.
+*.png  binary
+*.jpg  binary
+*.ico  binary
+*.zip  binary
+
+# Language statistics: the probe is the product's code; docs are docs.
+docs/*        linguist-documentation
+Raa-PockyIsland.md linguist-documentation

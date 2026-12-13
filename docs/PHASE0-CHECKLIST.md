@@ -14,7 +14,7 @@
 | Pemilik fase | Penanggung Jawab Proyek |
 | Prasyarat masuk | Toolchain Rust, akses sesi X11, repo ter-bootstrap |
 | Syarat keluar | Semua item **Gate Wajib** lulus + ADR-0001 ditandatangani |
-| Status saat ini | Lihat bagian *Ringkasan Status* di bawah |
+| Status saat ini | **Gate LULUS di mesin target (13 Des 2026)** — lihat ADR-0001. Sisa: uji manual C-1…C-6 |
 
 ---
 
@@ -23,7 +23,7 @@
 | Kelompok | Total | Selesai | Catatan |
 | :--- | ---: | ---: | :--- |
 | A. Persiapan & toolchain | 6 | 0 | |
-| B. Validasi teknis (V-01…V-09) | 9 | 0 | dijalankan di mesin target |
+| B. Validasi teknis (V-01…V-09) | 9 | **9** | ✅ PASS semua — ADR-0001 §3.2 |
 | C. Uji perilaku kritis | 6 | 0 | risiko tertinggi proyek |
 | D. Bootstrap repositori & GitHub | 9 | 0 | |
 | E. Dokumentasi & keputusan | 5 | 0 | |
@@ -83,15 +83,24 @@ Jalankan gate:
 ./scripts/phase0-check.sh
 ```
 
-- [ ] **B-1 🔴 V-01 Display X11 dapat dijangkau** — probe terhubung ke X server.
-- [ ] **B-2 🔴 V-02 Geometri monitor primer terbaca** — RandR melaporkan monitor primer; resolusi & offset tercatat (dasar penempatan Island/Dock, D-07).
-- [ ] **B-3 🔴 V-03 Compositor terdeteksi** — `_NET_WM_CM_S0` dimiliki; jika tidak, jalur mode solid wajib terbukti (D-08).
-- [ ] **B-4 🔴 V-04 Atom EWMH yang dibutuhkan diiklankan** — `_NET_CLIENT_LIST`, `_NET_WM_STATE_FULLSCREEN`, `_NET_ACTIVE_WINDOW`, `_NET_WM_ICON`, `_NET_CURRENT_DESKTOP`, `_NET_WM_WINDOW_TYPE_DOCK`.
-- [ ] **B-5 🔴 V-05 Daftar jendela bisa dibaca event-driven** — `PropertyNotify` diterima < 500 ms. **Jika gagal, D-09 harus ditinjau ulang** karena Dock akan terpaksa polling.
-- [ ] **B-6 🔴 V-06 Deteksi fullscreen berfungsi** — jumlah jendela fullscreen terbaca dari `_NET_WM_STATE`.
-- [ ] **B-7 🔴 V-07 Posisi kursor global terbaca & murah** — `XQueryPointer` avg < 5000 µs. Nilai terukur dicatat.
-- [ ] **B-8 🔴 V-08 Faktor skala HiDPI diketahui** — dari `Xft.dpi` atau DPI fisik layar.
-- [ ] **B-9 🟡 V-09 Baseline resource tercatat** — RSS probe sebagai titik awal pembanding target 150–250 MiB (§14).
+- [x] **B-1 🔴 V-01 Display X11 dapat dijangkau** — probe terhubung ke X server.
+- [x] **B-2 🔴 V-02 Geometri monitor primer terbaca** — RandR melaporkan monitor primer; resolusi & offset tercatat (dasar penempatan Island/Dock, D-07).
+- [x] **B-3 🔴 V-03 Compositor terdeteksi** — `_NET_WM_CM_S0` dimiliki; jika tidak, jalur mode solid wajib terbukti (D-08).
+- [x] **B-4 🔴 V-04 Atom EWMH yang dibutuhkan diiklankan** — `_NET_CLIENT_LIST`, `_NET_WM_STATE_FULLSCREEN`, `_NET_ACTIVE_WINDOW`, `_NET_WM_ICON`, `_NET_CURRENT_DESKTOP`, `_NET_WM_WINDOW_TYPE_DOCK`.
+- [x] **B-5 🔴 V-05 Daftar jendela bisa dibaca event-driven** — `PropertyNotify` diterima < 500 ms. **Jika gagal, D-09 harus ditinjau ulang** karena Dock akan terpaksa polling.
+- [x] **B-6 🔴 V-06 Deteksi fullscreen berfungsi** — jumlah jendela fullscreen terbaca dari `_NET_WM_STATE`.
+- [x] **B-7 🔴 V-07 Posisi kursor global terbaca & murah** — `XQueryPointer` avg < 5000 µs. Nilai terukur dicatat.
+- [x] **B-8 🔴 V-08 Faktor skala HiDPI diketahui** — dari `Xft.dpi` atau DPI fisik layar.
+- [x] **B-9 🟡 V-09 Baseline resource tercatat** — RSS probe sebagai titik awal pembanding target 150–250 MiB (§14).
+
+**Hasil terukur (13 Des 2026, Linux Mint 22.3, 1366x768, xfwm4):**
+
+| Check | Angka |
+| :--- | :--- |
+| V-05 event | 777 µs |
+| V-07 pointer | avg 222 µs / peak 6985 µs |
+| V-08 HiDPI | Xft.dpi 96 → scale 1.00 |
+| V-09 RSS | 2.4 MiB |
 
 **Bukti wajib disimpan:**
 
@@ -104,7 +113,7 @@ Jalankan gate:
 
 Ini inti Fase 0. Empat uji pertama adalah **risiko nomor satu** proyek.
 
-- [ ] **C-1 🔴 Click-through jendela transparan (risiko X-01)**
+- [ ] **C-1 🔴 Click-through jendela transparan (risiko X-01)** — ⚠ **GERBANG WAJIB FASE 6** (D-15)
   Buka jendela Tauri transparan kecil di tepi bawah, set `setIgnoreCursorEvents(true)`,
   lalu klik area yang tertutup jendela tersebut.
   *Lulus jika:* klik sampai ke desktop/ikon di bawahnya.
@@ -169,10 +178,10 @@ Ini inti Fase 0. Empat uji pertama adalah **risiko nomor satu** proyek.
 
 ## F. Serah Terima ke Fase 1
 
-- [ ] **F-1 🔴** Verdict gate: **GATE LULUS** (boleh dengan warning terdokumentasi).
-- [ ] **F-2 🔴** Tidak ada item 🔴 yang gagal.
-- [ ] **F-3 🔴** ADR-0001 ditandatangani (nama + tanggal) oleh Penanggung Jawab Proyek.
-- [ ] **F-4 🟡** Keputusan yang berubah selama Fase 0 dicatat sebagai D-xx baru di charter (tidak diam-diam).
+- [x] **F-1 🔴** Verdict gate: **GATE LULUS** (13 Des 2026).
+- [ ] **F-2 🔴** Tidak ada item 🔴 yang gagal — semua V-* PASS; C-1 masih terbuka sebagai syarat Fase 6, bukan Fase 1.
+- [x] **F-3 🔴** ADR-0001 diisi dan ditandatangani — status *DITERIMA DENGAN SYARAT*.
+- [x] **F-4 🟡** Keputusan turunan dicatat di charter: **D-13, D-14, D-15**.
 - [ ] **F-5 🟡** Branch `feat/phase-1-shell-foundation` dibuat dari `main` yang sudah hijau.
 
 ---

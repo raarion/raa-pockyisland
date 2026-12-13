@@ -1,0 +1,61 @@
+name: Bug report
+description: Something is broken or behaves differently from the charter
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before filing: run `./scripts/phase0-check.sh` and attach the JSON report
+        from `reports/` (it contains no personal data by design — see ADR-0003).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Actual behaviour, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distro and version
+      placeholder: Linux Mint 22.3
+    validations:
+      required: true
+  - type: input
+    id: webkit
+    attributes:
+      label: WebKitGTK version
+      description: Output of `pkg-config --modversion webkit2gtk-4.1`
+      placeholder: 2.48.x
+    validations:
+      required: true
+  - type: dropdown
+    id: session
+    attributes:
+      label: Session type
+      options:
+        - X11
+        - Wayland
+    validations:
+      required: true
+  - type: dropdown
+    id: compositor
+    attributes:
+      label: Compositor
+      options:
+        - xfwm4 (active)
+        - xfwm4 (disabled)
+        - picom / compton
+        - none / unknown
+    validations:
+      required: true

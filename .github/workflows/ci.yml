@@ -125,28 +125,6 @@ jobs:
           done
 
   # ---------------------------------------------------------------------------
-  # Workspace browser: stdlib Python tool. Unit tests lock the regressions that
-  # matter most (ZIP dropping .github/, path traversal).
-  # ---------------------------------------------------------------------------
-  browser:
-    name: tools / workspace-browser
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Byte-compile
-        run: python3 -m py_compile tools/workspace-browser/server.py
-
-      - name: Unit tests
-        run: python3 tools/workspace-browser/test_server.py
-
-  # ---------------------------------------------------------------------------
   # Documentation: internal relative links must resolve. Broken docs rot fast.
   # ---------------------------------------------------------------------------
   docs:
@@ -195,7 +173,7 @@ jobs:
   gate:
     name: quality gate
     runs-on: ubuntu-24.04
-    needs: [spike, audit, scripts, docs, browser]
+    needs: [spike, audit, scripts, docs]
     if: always()
     steps:
       - name: Aggregate result

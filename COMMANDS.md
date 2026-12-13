@@ -231,22 +231,21 @@ curl -sS -X POST -H "Authorization: Bearer $TOKEN" \
 
 ---
 
-## G. Penjelajah workspace (opsional, sangat membantu)
+## G. Mengambil berkas dari sandbox (via curl)
 
-Lihat isi sandbox dari browser, baca markdown, unduh folder sebagai ZIP utuh.
+Penjelajah workspace berbasis browser sudah **dihapus** (ADR-0002) agar repo tetap
+ramping. Unduhan dilakukan dari terminal Anda — tidak terpengaruh pemblokiran iframe.
 
 ```bash
-./scripts/workspace-browser.sh start          # http://0.0.0.0:8080
-./scripts/workspace-browser.sh url            # cetak URL preview sandbox
-./scripts/workspace-browser.sh test           # 22 unit test
-./scripts/workspace-browser.sh stop
+# ZIP seluruh proyek (termasuk .github/ dan .gitignore)
+curl -fLOJ "https://<preview-host>/zip/raa-pockyisland"
 
-# Dengan token (bila URL bisa diakses pihak lain):
-./scripts/workspace-browser.sh start --token
+# satu berkas, mis. laporan probe
+curl -fLOJ "https://<preview-host>/download/reports/phase0-report-....json"
 ```
 
-ZIP folder proyek **tetap utuh**: `.github/`, `.gitignore`, `.gitattributes`
-ikut; `target/`, `node_modules/`, `.cargo/`, `.rustup/` tidak ikut.
+`<preview-host>` adalah host preview sandbox yang sedang aktif
+(bentuknya `https://<port>-<sandboxId>.e2b.app`).
 
 ---
 

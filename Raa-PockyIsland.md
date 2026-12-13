@@ -5,8 +5,8 @@
 | Item | Keterangan |
 | :--- | :--- |
 | **Nama Proyek** | Raa-PockyIsland |
-| **Versi Dokumen** | 1.1 — Revisi Keputusan Production-Grade |
-| **Status** | **Disetujui & Siap Eksekusi** |
+| **Versi Dokumen** | 1.3 — Keputusan D-13…D-18 (Fase 0 + privasi) |
+| **Status** | **Disetujui & Siap Eksekusi** · Fase 0 selesai (ADR-0001) |
 | **Tanggal** | 13 Desember 2026 |
 | **Penanggung Jawab Proyek** | Pemilik keputusan final atas arsitektur, ruang lingkup, dan standar kualitas rilis |
 | **Stack Utama** | Tauri v2 (Rust + HTML/CSS/TypeScript + Vite) |
@@ -76,6 +76,12 @@ Sebagai Penanggung Jawab Proyek — merangkap perencana, analis, quality control
 | **D-10** | **PoKo memakai state machine dengan prioritas tetap:** `Notification > Music > System > Idle`. Quick Toggles adalah panel terpisah, bukan state Island. | Tanpa prioritas, musik dan notifikasi berebut tampilan. Quick Toggles sebagai state akan mengacaukan animasi Island. | Ditolak: state tanpa prioritas. Diterima: tabel prioritas + antrian notifikasi (satu tampil, sisanya menunggu). |
 | **D-11** | **Logging, diagnostics, CI, dan quality gates adalah syarat rilis.** Tidak ada rilis tanpa lulus gate di Bagian 12. | Produk desktop yang tidak dapat didiagnosis akan sulit dirawat. Standar ini yang membedakan prototipe dari produk produksi. | Ditolak: rilis tanpa CI/test. Diterima: `cargo fmt`, `clippy`, unit test Rust, audit dependensi, dan checklist manual wajib lulus. |
 | **D-12** | **Ruang lingkup dibekukan per rilis:** MVP (Bagian 7) adalah komitmen rilis pertama. Fitur pengaya masuk v1.5. Marketplace, cloud sync, dan window thumbnail ditunda. | Mencegah scope creep — penyebab utama proyek tidak pernah rilis. Setiap fitur harus masuk salah satu kategori sebelum dikerjakan. | Ditolak: semua ide masuk MVP. Diterima: MVP terkunci, penambahan hanya lewat revisi dokumen yang disetujui Penanggung Jawab. |
+| **D-13** | **Resolusi acuan minimum pengujian UI adalah 1366x768.** Semua tata letak Island/Dock/Widget harus terbaca dan tidak menutupi area kerja pada resolusi ini. | Mesin target aktual (V-02) adalah laptop 1366x768, bukan monitor eksternal 1920x1080 ataupun 2560x1440. | Ditolak: menguji hanya di resolusi besar lalu berasumsi "mengecil sendiri". Diterima: 1366x768 sebagai batas bawah yang wajib lulus. **Sumber: ADR-0001 (W-02).** |
+| **D-14** | **Pembaruan daftar jendela di-debounce ±50 ms sebelum render Dock.** Beberapa `PropertyNotify` beruntun harus menjadi satu render. | Latensi event terukur 777 µs di mesin target (V-05); tanpa debounce, membuka 5 jendela sekaligus memicu 5 render. | Ditolak: render langsung per event. Diterima: debounce 50 ms dengan render akhir tetap dijamin. **Sumber: ADR-0001 (W-03).** |
+| **D-15** | **Uji manual C-1 (click-through jendela transparan) adalah gerbang wajib Fase 6.** Jika gagal, desain auto-hide ditinjau sebelum implementasi. | Probe baca-saja tidak dapat membuktikan A1; ini satu-satunya asumsi kritis yang belum terbukti di mesin target. | Ditolak: menganggapnya "pasti berhasil". Diterima: gerbang eksplisit + tiga alternatif desain yang sudah disiapkan (ADR-0001 §4.2). |
+| **D-16** | **Nama berkas artefak tidak boleh memuat PII.** Laporan probe memakai `<distro>-<arch>-<timestamp>`, bukan hostname/username. | Laporan di-commit sebagai bukti ADR; nama seperti `<user>-<model-laptop>` adalah PII yang terindeks permanen jika repo dibuka. | Ditolak: hostname di nama berkas. Diterima: `safe_slug()` + alias kompatibel. **Sumber: ADR-0003.** |
+| **D-17** | **`reports/` di-commit selektif**, hanya laporan yang menjadi acuan ADR dan sudah diperiksa bebas PII. Laporan percobaan lokal tidak di-commit. | Mencegah repo dipenuhi noise dan mencegah artefak mesin pribadi ikut tersebar. | Ditolak: commit borongan. Diterima: seleksi per laporan. **Sumber: ADR-0003.** |
+| **D-18** | **Setiap commit diperiksa sebelum push**: tanpa `.env`, kunci, token, `target/`, `node_modules/`, serta tanpa username/hostname di berkas mana pun. | Sekali rahasia masuk history, `git rm` tidak menghapusnya — perlu `filter-repo`. Pencegahan jauh lebih murah. | Ditolak: mengandalkan review setelah push. Diterima: pemeriksaan pra-push + `.gitignore` + template PR. **Sumber: ADR-0003.** |
 
 ---
 

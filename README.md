@@ -68,8 +68,6 @@ GitHub bootstrap → [`docs/GITHUB-SETUP.md`](docs/GITHUB-SETUP.md)
 │   ├── bootstrap-repo.sh       # One-command GitHub bootstrap
 │   └── lib/                    # Shared shell helpers
 ├── spike/                      # Phase 0 probe (Rust, read-only, dependency-light)
-├── tools/
-│   └── workspace-browser/      # Read-only workspace explorer for the sandbox
 └── reports/                    # Probe output (local runs are git-ignored)
 ```
 
@@ -91,25 +89,30 @@ They are created in Phase 1/2 per the charter (§10.3).
 - Compositor recommended; **solid-mode fallback required** when absent (D-08).
 - Single primary monitor for v1; per-monitor in v1.5 (D-07).
 
-## Dev tooling: workspace explorer
+## Getting files out of the sandbox
 
-A zero-dependency, read-only HTTP browser for inspecting and downloading the
-sandbox workspace — useful for reading docs, previewing markdown, and grabbing a
-folder as a ZIP that stays a valid repository (`.github/` and `.gitignore` are
-preserved).
+The browser-based workspace explorer was removed to keep the repository lean.
+Deliverables are exchanged two ways instead:
 
 ```bash
-./scripts/workspace-browser.sh start     # http://0.0.0.0:8080
-./scripts/workspace-browser.sh test      # 26 unit tests
-./scripts/workspace-browser.sh stop
+# 1. Artefacts committed in the repo (reports/, docs/, the charter)
+git pull    # then read them locally
+
+# 2. Whole-project ZIP, pulled straight to your machine — no server needed
+#    (served by the sandbox preview, works because it is the *browser* that
+#    blocks downloads inside an iframe, not the network)
+curl -fLOJ "https://<preview-host>/zip/raa-pockyisland"
 ```
 
-See [`tools/workspace-browser/USAGE.md`](tools/workspace-browser/USAGE.md), including
-[why downloads are blocked inside the preview iframe](tools/workspace-browser/USAGE.md#-mengunduh-dari-dalam-pratinjau-arena)
-and which path to use instead.
+Individual files can be fetched the same way:
 
-> It is a development aid, **not** product code. It must never become a
-> precedent for the widget security model in the charter (§10.6).
+```bash
+curl -fLOJ "https://<preview-host>/download/<relative/path/to/file>"
+```
+
+> Inside the Arena preview iframe, browser security blocks downloads regardless
+> of server code. `curl` from your own terminal has no such limitation — which is
+> why it is the supported route from now on (decision recorded in ADR-0002).
 
 ## Contributing
 

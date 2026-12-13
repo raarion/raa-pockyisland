@@ -18,42 +18,19 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Project documentation for Phase 0: checklist, ADR-0001, execution runbook.
 - Project charter document `Raa-PockyIsland.md` (v1.1).
 
-### Added (dev tooling)
-- `tools/workspace-browser/` — read-only workspace explorer (stdlib Python):
-  file tree, search, markdown/text/image/audio/PDF preview, single-file download,
-  and whole-folder ZIP. 22 unit tests in CI.
-- `scripts/workspace-browser.sh` — start / stop / status / url / test runner.
+### Added (dev tooling, kemudian dihapus)
+- A read-only workspace explorer was built, hardened and tested (26 unit tests),
+  then **removed** once `curl` proved to be the better download path. Keeping it
+  cost more in repository weight and maintenance than it returned.
+  See `docs/adr/ADR-0002-remove-workspace-browser.md`.
 
-### Added (workspace browser 2.1.0)
-- Context detection: the page now reports whether it is in a full tab, a sandboxed
-  iframe with working `fetch`, or an iframe where the origin is blocked — with
-  specific guidance for each case.
-- **Copy-ready `curl` command** per folder — the download path that always works,
-  because it runs on your machine rather than in a sandboxed iframe.
-- `/export/<rel>` + `/api/base64/<rel>` — per-file export page whose
-  "copy entire contents" action works inside the preview where downloads cannot.
-- Relay mode (`?relay=&origin=`) for iframes that null the origin.
-- `node --check` validation of every embedded script block in CI and locally.
-
-### Fixed (workspace browser)
-- Downloads are blocked inside sandboxed iframes **by the browser**; verified with
-  Chromium that this cannot be worked around from page JS. The UI now says so
-  plainly instead of appearing broken.
-- Restored `Access-Control-Allow-Origin: *`, removed by an earlier rewrite —
-  without it `fetch` fails inside the preview iframe.
-- Two JavaScript escaping bugs that made the page silently non-functional while
-  Python still compiled (`Uncaught SyntaxError: Unexpected string`). Both are now
-  guarded by unit tests.
-- ZIP filename follows the requested folder, not the first directory traversed.
-
-### Fixed (dev tooling)
-- Folder ZIP no longer drops `.github/`, `.gitignore`, `.gitattributes` — the
-  downloaded project stays a valid repository.
-- `dist/`, `build/`, `out/`, `coverage/` are treated as deliverables, not build
-  garbage.
-- Root-level toolchain homes (`.cargo/`, `.rustup/`, …) are skipped; workspace
-  tree went from 2,243 files / 721 MB to 28 files / 389 KB.
-- Path-traversal, NUL-byte, and symlink-escape inputs rejected and unit-tested.
+### Security / privacy
+- Report filenames no longer contain the hostname or username. `safe_slug()` emits
+  `<distro>-<arch>` only (e.g. `mint-x86_64`), because reports are committed as
+  ADR evidence and a name like `<user>-<laptop-model>` is permanently indexed PII.
+  See `docs/adr/ADR-0003-privacy-and-repo-hygiene.md`.
+- Added `.gitattributes`, `.editorconfig`, issue and PR templates to keep the
+  repository consistent and to block PII/secrets at review time.
 
 ### Notes
 - No product code yet. Phase 1 begins only after ADR-0001 is signed off.

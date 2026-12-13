@@ -46,10 +46,28 @@ repo_root() {
 
 stamp() { date -u '+%Y%m%dT%H%M%SZ'; }
 
-safe_hostname() {
-  # Sanitise for filenames: keep alnum, dash, dot.
-  hostname 2>/dev/null | tr -c 'A-Za-z0-9.-' '_' || echo "unknown-host"
+# Slug non-PII untuk nama berkas laporan.
+#
+# SECURITY: hostname dan username TIDAK PERNAH masuk nama berkas. Laporan probe
+# biasanya di-commit ke repo (untuk bukti ADR), sehingga hostname seperti
+# "<user>-<model-laptop>" adalah PII yang terindeks permanen bila repo dibuka.
+# Yang dipakai hanya keluarga distro + arsitektur, mis. "mint-x86_64".
+safe_slug() {
+  local distro arch
+  if [ -r /etc/os-release ]; then
+    # shellcheck disable=SC1091
+    distro="$(. /etc/os-release 2>/dev/null && printf '%s' "${ID:-linux}")"
+  else
+    distro="linux"
+  fi
+  [ -n "$distro" ] || distro="linux"
+  arch="$(uname -m 2>/dev/null || echo unknown)"
+  printf '%s-%s' "$distro" "$arch" | tr -c 'A-Za-z0-9._-' '_' | cut -c1-32
 }
+
+# Dipertahankan sebagai alias agar pemanggil lama tidak rusak, tetapi kini
+# sengaja TIDAK mengembalikan hostname.
+safe_hostname() { safe_slug; }
 
 # Detect a suitable Linux release name for the report header.
 os_pretty_name() {
