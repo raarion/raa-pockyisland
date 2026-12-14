@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "raa-dock",
+  "description": "Raa-Dock window: read config, receive events. No writes (charter B.3).",
+  "local": true,
+  "windows": ["dock"],
+  "permissions": [
+    "core:default",
+    "core:event:default"
+  ]
+}
