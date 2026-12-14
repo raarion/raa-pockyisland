@@ -14,7 +14,7 @@ system** — without replacing the window manager. If it stops or crashes, your
 desktop is untouched.
 
 The full product charter lives in **[`Raa-PockyIsland.md`](Raa-PockyIsland.md)**
-(v1.1, decisions D-01 … D-12 — the single source of truth for scope, architecture
+(v1.4, decisions D-01 … D-19 — the single source of truth for scope, architecture
 and quality gates).
 
 ---
@@ -24,8 +24,9 @@ and quality gates).
 Phase 0 passed on the target machine (ADR-0001). Phase 1 now builds the
 production skeleton: versioned config, logging + Diagnostics, central window
 management on the primary monitor, tray PoKo, global shortcut, autostart, ACL
-per window — and CI for all of it. Widget engine (Phase 2), PoKo states
-(Phase 3) and Dock contents (Phase 4+) are deliberately out of scope.
+per window — and CI for all of it. Widget engine + bundled content (Phase 2′),
+PoKo states + Quick Toggles (Phase 3′), Dock pinned + Launcher + Settings
+(Phase 4′) and Dock running + auto-hide (Phase 5′) are deliberately out of scope.
 
 ```
 npm run build          # TypeScript strict + Vite (5 window entries)
@@ -50,7 +51,7 @@ GitHub bootstrap → [`docs/GITHUB-SETUP.md`](docs/GITHUB-SETUP.md)
 
 ```
 .
-├── Raa-PockyIsland.md          # Product charter v1.1 — decisions & scope
+├── Raa-PockyIsland.md          # Product charter v1.4 — decisions & scope
 ├── COMMANDS.md                 # Copy-paste: gate → GitHub bootstrap → Phase 1
 ├── src-tauri/                  # Phase 1 shell (lib raa_core + bin raa-pockyisland)
 ├── src/                        # Phase 1 frontend (Vite + TS, one entry per window)
@@ -68,7 +69,7 @@ GitHub bootstrap → [`docs/GITHUB-SETUP.md`](docs/GITHUB-SETUP.md)
 ```
 
 "Not yet present" is now only true for `widgets/` and `themes/` — they arrive
-in Phase 2 and Phase 8 per the charter (§10.3).
+in Phase 2′ (widget engine + bundled content) per the charter (§10.3).
 
 ## Stack
 
@@ -107,8 +108,8 @@ curl -fLOJ "https://<preview-host>/download/<relative/path/to/file>"
 ```
 
 > Inside the Arena preview iframe, browser security blocks downloads regardless
-> of server code. `curl` from your own terminal has no such limitation — which is
-> why it is the supported route from now on (decision recorded in ADR-0002).
+> of server code. `curl` from your own terminal has no such limitation — which
+> is why it is the supported route from now on (decision recorded in ADR-0002).
 
 ## Contributing
 
