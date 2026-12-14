@@ -71,7 +71,7 @@ ls -1 reports/
 gh auth login
 
 # Opsi 2: token manual, tidak masuk shell history
-install -m 600 /dev/stdin ~/.gh-token <<< 'ghp_xxxxxxxxxxxxxxxxxxxx'
+install -m 600 /dev/stdin ~/.gh-token <<< '[REDACTED:github_token]'
 export GITHUB_TOKEN="$(cat ~/.gh-token)"
 ```
 
@@ -139,7 +139,40 @@ git push
 
 ---
 
-## D. Siap untuk Fase 1
+## D. Fase 1 — fondasi shell
+
+Scaffold sudah ada di branch. Yang perlu Anda jalankan di **mesin target**
+(Mint XFCE nyata) untuk menuntaskan Fase 1:
+
+```bash
+git switch -c feat/phase-1-shell-foundation   # jika belum
+npm install          # sekali saja
+npm run build        # TypeScript strict + Vite → dist/
+cargo run            # jalankan shell (tray PoKo muncul, island & dock tampil)
+
+# Uji manual wajib (docs/PHASE1-CHECKLIST.md §H):
+# M-1  aplikasi jalan + jendela di posisi benar + tray berfungsi
+# M-2  Super+Space membuka Panel
+# M-3  config rusak → default aman + .broken + Diagnostics menjelaskan
+
+# Gate lokal (yang sama dengan CI):
+cargo fmt --all --check
+cargo clippy --all-targets -- -D warnings
+cargo test --all
+bash -n scripts/*.sh scripts/lib/*.sh
+```
+
+Commit dan PR:
+
+```bash
+git add -A
+git commit -m "feat(phase-1): scaffold tauri v2 + vite + typescript"
+git push -u origin feat/phase-1-shell-foundation
+gh pr create --fill --base main
+gh pr merge --squash --delete-branch
+```
+
+## D-lama. Siap untuk Fase 1 (arsip)
 
 Prasyarat masuk Fase 1 **semua** harus terpenuhi:
 
