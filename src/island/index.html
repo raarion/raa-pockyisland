@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>PoKo Island</title>
+    <link rel="stylesheet" href="../shared/theme.css" />
+    <style>
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      /* Idle pill — the smallest state (D-10: state machine arrives Phase 3). */
+      .pill {
+        display: flex;
+        align-items: center;
+        gap: var(--gap-s);
+        height: 60%;
+        padding: 0 var(--gap-l);
+        background: var(--surface-glass-strong);
+        border: 1px solid var(--surface-border);
+        border-radius: var(--radius-pill);
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--poko-accent-strong);
+      }
+      #clock {
+        font-size: var(--text-body);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.02em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="pill" id="island">
+      <span class="dot"></span>
+      <span id="clock">--:--</span>
+    </div>
+    <script type="module" src="main.ts"></script>
+  </body>
+</html>

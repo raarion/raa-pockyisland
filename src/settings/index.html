@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Pengaturan Raa</title>
+    <link rel="stylesheet" href="../shared/theme.css" />
+    <style>
+      body {
+        display: flex;
+        justify-content: center;
+        padding: var(--gap-l);
+        background: var(--surface-solid);
+        overflow-y: auto;
+      }
+      .sheet {
+        width: min(520px, 100%);
+      }
+      fieldset {
+        border: 1px solid var(--surface-border);
+        border-radius: var(--radius-card);
+        margin-bottom: var(--gap-m);
+      }
+      legend {
+        font-size: var(--text-small);
+        color: var(--text-muted);
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--gap-s);
+        padding: var(--gap-s) 0;
+      }
+      .status {
+        margin-top: var(--gap-s);
+        font-size: var(--text-small);
+        color: var(--text-muted);
+        min-height: 1.2em;
+      }
+      button {
+        padding: 6px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--surface-border);
+        background: var(--poko-accent);
+        cursor: pointer;
+        color: var(--poko-ink);
+      }
+      button[disabled] {
+        opacity: 0.5;
+        cursor: default;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sheet card">
+      <strong>Pengaturan Raa-PockyIsland</strong>
+      <fieldset>
+        <legend>Komponen (D-06: menulis ke config.json)</legend>
+        <div class="row">
+          <label for="island-enabled">PoKo Island</label>
+          <input type="checkbox" id="island-enabled" />
+        </div>
+        <div class="row">
+          <label for="dock-enabled">Raa-Dock</label>
+          <input type="checkbox" id="dock-enabled" />
+        </div>
+        <div class="row">
+          <label for="panel-enabled">Panel</label>
+          <input type="checkbox" id="panel-enabled" />
+        </div>
+      </fieldset>
+      <div class="row">
+        <span></span>
+        <button id="save" disabled>Simpan</button>
+      </div>
+      <p class="status" id="status">memuat config…</p>
+    </div>
+    <script type="module" src="main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Raa-Dock</title>
+    <link rel="stylesheet" href="../shared/theme.css" />
+    <style>
+      body {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+      }
+      /* Empty dock rail: pinned/running app icons arrive in Phase 4/5. */
+      .rail {
+        display: flex;
+        align-items: center;
+        gap: var(--gap-s);
+        height: 80%;
+        padding: 0 var(--gap-m);
+        background: var(--surface-glass-strong);
+        border: 1px solid var(--surface-border);
+        border-radius: var(--radius-pill);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+      }
+      .slot {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.06);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="rail" id="dock">
+      <div class="slot"></div>
+      <div class="slot"></div>
+      <div class="slot"></div>
+      <div class="slot"></div>
+      <div class="slot"></div>
+    </div>
+    <script type="module" src="main.ts"></script>
+  </body>
+</html>

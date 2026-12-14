@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Panel Raa</title>
+    <link rel="stylesheet" href="../shared/theme.css" />
+    <style>
+      body {
+        display: flex;
+        justify-content: center;
+        padding-top: var(--gap-l);
+        background: rgba(0, 0, 0, 0.25); /* scrim: hidden panel opens over the desktop */
+      }
+      .panel-card {
+        width: 86%;
+        height: 82%;
+      }
+      .placeholder-note {
+        color: var(--text-muted);
+        font-size: var(--text-small);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card panel-card" id="panel">
+      <strong>Panel Raa</strong>
+      <p class="placeholder-note">
+        Launcher, pencarian, Quick Toggles, dan indikator workspace hadir di
+        Fase 7. Saat ini panel hanya menjadi target shortcut Super+Space.
+      </p>
+    </div>
+    <script type="module" src="main.ts"></script>
+  </body>
+</html>

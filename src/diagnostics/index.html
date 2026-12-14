@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Diagnostik Raa</title>
+    <link rel="stylesheet" href="../shared/theme.css" />
+    <style>
+      body {
+        display: flex;
+        justify-content: center;
+        padding: var(--gap-l);
+        background: var(--surface-solid);
+        overflow-y: auto;
+      }
+      .sheet {
+        width: min(640px, 100%);
+      }
+      dt {
+        font-size: var(--text-small);
+        color: var(--text-muted);
+        margin-top: var(--gap-s);
+      }
+      dd {
+        margin: 0 0 var(--gap-s);
+        font-family: ui-monospace, monospace;
+        font-size: var(--text-small);
+      }
+      pre {
+        background: rgba(0, 0, 0, 0.05);
+        border-radius: 8px;
+        padding: var(--gap-s);
+        max-height: 180px;
+        overflow: auto;
+        font-size: var(--text-tiny);
+        white-space: pre-wrap;
+      }
+      .ok {
+        color: #1b7f3b;
+      }
+      .warn {
+        color: #a05a00;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sheet card">
+      <strong>Diagnostik Raa-PockyIsland</strong>
+      <dl id="facts">
+        <dt>Memuat…</dt>
+      </dl>
+      <dt>Log terakhir</dt>
+      <pre id="log">…</pre>
+    </div>
+    <script type="module" src="main.ts"></script>
+  </body>
+</html>
