@@ -148,6 +148,7 @@ Scaffold sudah ada di branch. Yang perlu Anda jalankan di **mesin target**
 git switch -c feat/phase-1-shell-foundation   # jika belum
 npm install          # sekali saja
 npm run build        # TypeScript strict + Vite → dist/
+python3 scripts/gen-icons.py  # sekali saja — hasilkan ikon tray (ter-embed saat kompilasi)
 cargo run            # jalankan shell (tray PoKo muncul, island & dock tampil)
 
 # Uji manual wajib (docs/PHASE1-CHECKLIST.md §H):
