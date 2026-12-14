@@ -173,6 +173,11 @@ gh pr create --fill --base main
 gh pr merge --squash --delete-branch
 ```
 
+Setelah PR ini di-merge, Fase 1 tuntas di mesin target. Lanjut ke
+**Fase 2′ — Widget Engine + Konten Bawaan** sesuai roadmap v1.4
+(`Raa-PockyIsland.md` §11; keputusan D-19,
+`docs/adr/ADR-0005-roadmap-consolidation.md`).
+
 ## D-lama. Siap untuk Fase 1 (arsip)
 
 Prasyarat masuk Fase 1 **semua** harus terpenuhi:

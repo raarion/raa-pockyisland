@@ -82,7 +82,7 @@ D-08, D-11. Keputusan arsitekturtur fase ini: `docs/adr/ADR-0004-phase1-shell-fo
 
 ## F. Keamanan ACL & CSP (D-04)
 
-- [x] **F-1 🔴** `capabilities/*.json` per label jendela; tanpa capability widget (Fase 2)
+- [x] **F-1 🔴** `capabilities/*.json` per label jendela; tanpa capability widget (Fase 2′)
 - [x] **F-2 🔴** Backend tolak `config_save` dari jendela non-settings + log
 - [x] **F-3 🔴** CSP ketat: default-src 'self', tanpa eval, object/frame none
 - [x] **F-4 🟡** Unit test `ipc::allowed_caller`: hanya settings menulis, widget tanpa command
@@ -96,7 +96,7 @@ D-08, D-11. Keputusan arsitekturtur fase ini: `docs/adr/ADR-0004-phase1-shell-fo
 - [x] **G-5 🟡** PR template diperbarui (workspace + frontend)
 - [x] **G-6 🟡** Smoke headless sandbox: aplikasi hidup 25 s, 5 jendela + tray
 
-## H. Uji manual mesin target (🔴 wajib sebelum Fase 2)
+## H. Uji manual mesin target (🔴 wajib sebelum Fase 2′)
 
 - [ ] **M-1 🔴** `cargo build` + `npm run build` di Mint XFCE nyata, aplikasi berjalan
   dengan tray, jendela island/dock tampil di posisi benar
@@ -108,8 +108,11 @@ D-08, D-11. Keputusan arsitekturtur fase ini: `docs/adr/ADR-0004-phase1-shell-fo
 
 ## Yang **Bukan** Tugas Fase 1 (scope freeze D-12)
 
-- ❌ Widget engine, manifest loading, WebView per widget — Fase 2
-- ❌ PoKo state machine berjalan (Music/Notification/System) — Fase 3
-- ❌ Dock berisi ikon aplikasi — Fase 4–6
-- ❌ Launcher/Quick Toggles/menu sistem — Fase 7
-- ❌ Tema selain `default` — Fase 8
+> Nomor fase mengikuti roadmap v1.4 (`Raa-PockyIsland.md` §11, D-19):
+> Fase 2′–7′ menggantikan Fase 2–11 lama.
+
+- ❌ Widget engine, manifest loading, WebView per widget — Fase 2′
+- ❌ PoKo state machine berjalan (Music/Notification/System) — Fase 3′
+- ❌ Dock berisi ikon aplikasi — Fase 4′–5′
+- ❌ Launcher/Quick Toggles/menu sistem — Fase 3′–4′
+- ❌ Tema selain `default` — Fase 2′
