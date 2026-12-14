@@ -6,6 +6,29 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added — Phase 1: Shell Foundation (ADR-0004)
+- Tauri v2 shell (`src-tauri/`): package `raa-app` with lib target `raa_core`
+  (pure, testable domain logic) and binary `raa-pockyisland` (wiring: windows,
+  tray PoKo, global shortcut, autostart, IPC commands).
+- Versioned config (D-06): v1 schema per charter Appendix B.1 with
+  `deny_unknown_fields`, explicit migration chain, `.bak` backup before
+  migration, `.broken` archival + safe defaults, atomic writes.
+- Logging (D-11): `tracing` with daily rolling files in the app data dir;
+  Diagnostics page fed by one `diagnostics_snapshot` IPC command
+  (version, environment, compositor state, primary monitor, widget count,
+  last 40 log lines).
+- Central window management (D-07/D-13): `place_role()` computes every role
+  window from primary-monitor fractions; 1366x768 reference floor unit-tested.
+- Solid-mode fallback (D-08): compositor detection at startup switches CSS
+  surfaces via `data-solid-mode`.
+- Deny-by-default ACL (D-04): per-window capability files + backend
+  double-check (only `settings` may call `config_save`).
+- Frontend scaffold: Vite + TypeScript strict, one HTML entry per window role
+  (island, dock, panel, settings, diagnostics), shared theme.css CSS variables.
+- CI extended: new `frontend` job; `rust` job now covers the whole workspace
+  (app + spike) including the Phase 0 probe headless run.
+- Phase 1 execution checklist and ADR-0004.
+
 ### Added
 - Phase 0 technical validation spike (`spike/`): a read-only X11/EWMH probe
   covering checks V-01 … V-09, plus a deterministic EWMH fixture used to test

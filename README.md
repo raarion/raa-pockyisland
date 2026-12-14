@@ -2,7 +2,7 @@
 
 > **Satu aplikasi untuk widget, panel, dock, dan dynamic island — di atas desktop yang sudah ada.**
 
-[![Phase](https://img.shields.io/badge/phase-0%20validation-yellow)](docs/PHASE0-CHECKLIST.md)
+[![Phase](https://img.shields.io/badge/phase-1%20shell%20foundation-blue)](docs/PHASE1-CHECKLIST.md)
 [![Platform](https://img.shields.io/badge/platform-Linux%20X11%20(Mint%20XFCE)-informational)](#target-platform)
 [![Stack](https://img.shields.io/badge/stack-Tauri%20v2%20%C2%B7%20Rust%20%C2%B7%20TypeScript-blue)](#stack)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -19,33 +19,27 @@ and quality gates).
 
 ---
 
-## Status: Phase 0 — Technical Validation
+## Status: Phase 1 — Shell Foundation
 
-No product code is written until the riskiest technical assumptions are proven
-on the target machine. Phase 0 exists for exactly one reason: **fail cheaply, now.**
+Phase 0 passed on the target machine (ADR-0001). Phase 1 now builds the
+production skeleton: versioned config, logging + Diagnostics, central window
+management on the primary monitor, tray PoKo, global shortcut, autostart, ACL
+per window — and CI for all of it. Widget engine (Phase 2), PoKo states
+(Phase 3) and Dock contents (Phase 4+) are deliberately out of scope.
 
-| Check | Question it answers | Blocks Phase 1? |
-| :--- | :--- | :--- |
-| **V-01** X11 connect | Can we reach an X display at all? | Yes |
-| **V-02** Primary monitor geometry | Does RandR give us a reliable primary monitor? | Yes |
-| **V-03** Compositor present | Is transparency actually available? (D-08) | Yes (warn → solid mode) |
-| **V-04** EWMH atoms | Are the atoms the Dock needs advertised? | Yes |
-| **V-05** Event-driven window list | Can we avoid polling? (D-09) | Yes |
-| **V-06** Fullscreen detection | Can we hide Island/Dock over fullscreen apps? (D-08) | Yes |
-| **V-07** Global pointer | Is auto-hide affordable? (D-09) | Yes |
-| **V-08** HiDPI scale | Do we know the scale factor? | Yes |
-| **V-09** Resource baseline | What is our memory floor? (target 150–250 MiB) | No (informational) |
-
-Run the gate:
-
-```bash
-./scripts/phase0-check.sh
+```
+npm run build          # TypeScript strict + Vite (5 window entries)
+cargo test --all       # 38 domain unit tests
+cargo run              # the shell (needs an X11 session)
 ```
 
-It prints a verdict and writes `reports/phase0-report-<host>-<stamp>.json`.
-Sign the result into [`docs/adr/ADR-0001-phase0-findings.md`](docs/adr/ADR-0001-phase0-findings.md).
+The Phase 0 validation table is archived in
+[`docs/PHASE0-CHECKLIST.md`](docs/PHASE0-CHECKLIST.md); the gate itself
+(`./scripts/phase0-check.sh`) stays runnable and is still exercised in CI
+headless.
 
-**Start here →** [`docs/PHASE0-CHECKLIST.md`](docs/PHASE0-CHECKLIST.md) ·
+**Start here →** [`docs/PHASE1-CHECKLIST.md`](docs/PHASE1-CHECKLIST.md) ·
+Phase 0 archive → [`docs/PHASE0-CHECKLIST.md`](docs/PHASE0-CHECKLIST.md) ·
 Execution runbook → [`docs/PHASE0-RUNBOOK.md`](docs/PHASE0-RUNBOOK.md) ·
 Commands → [`COMMANDS.md`](COMMANDS.md) ·
 GitHub bootstrap → [`docs/GITHUB-SETUP.md`](docs/GITHUB-SETUP.md)
@@ -58,6 +52,8 @@ GitHub bootstrap → [`docs/GITHUB-SETUP.md`](docs/GITHUB-SETUP.md)
 .
 ├── Raa-PockyIsland.md          # Product charter v1.1 — decisions & scope
 ├── COMMANDS.md                 # Copy-paste: gate → GitHub bootstrap → Phase 1
+├── src-tauri/                  # Phase 1 shell (lib raa_core + bin raa-pockyisland)
+├── src/                        # Phase 1 frontend (Vite + TS, one entry per window)
 ├── docs/
 │   ├── PHASE0-CHECKLIST.md     # To-do / acceptance checklist (tick as you go)
 │   ├── PHASE0-RUNBOOK.md       # Local execution: build, run, capture evidence
@@ -71,8 +67,8 @@ GitHub bootstrap → [`docs/GITHUB-SETUP.md`](docs/GITHUB-SETUP.md)
 └── reports/                    # Probe output (local runs are git-ignored)
 ```
 
-Not yet present — by design: `src-tauri/`, `src/`, `widgets/`, `themes/`.
-They are created in Phase 1/2 per the charter (§10.3).
+"Not yet present" is now only true for `widgets/` and `themes/` — they arrive
+in Phase 2 and Phase 8 per the charter (§10.3).
 
 ## Stack
 
