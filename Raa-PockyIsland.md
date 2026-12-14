@@ -5,9 +5,9 @@
 | Item | Keterangan |
 | :--- | :--- |
 | **Nama Proyek** | Raa-PockyIsland |
-| **Versi Dokumen** | 1.3 — Keputusan D-13…D-18 (Fase 0 + privasi) |
-| **Status** | **Disetujui & Siap Eksekusi** · Fase 0 selesai (ADR-0001) |
-| **Tanggal** | 13 Desember 2026 |
+| **Versi Dokumen** | 1.4 — Konsolidasi Fase 2–11 menjadi 6 fase (D-19) |
+| **Status** | **Disetujui & Siap Eksekusi** · Fase 0 selesai (ADR-0001) · Fase 1 selesai di sandbox — uji manual mesin target M-1..M-3 tersisa (ADR-0004) |
+| **Tanggal** | 14 Desember 2026 |
 | **Penanggung Jawab Proyek** | Pemilik keputusan final atas arsitektur, ruang lingkup, dan standar kualitas rilis |
 | **Stack Utama** | Tauri v2 (Rust + HTML/CSS/TypeScript + Vite) |
 | **Target Platform Utama** | Linux Mint XFCE (X11), WebKitGTK 4.1, compositor aktif |
@@ -35,7 +35,7 @@
 14. [Target Performa & Batasan](#14-target-performa--batasan)
 15. [Kriteria Keberhasilan & Definition of Done Rilis](#15-kriteria-keberhasilan--definition-of-done-rilis)
 16. [Referensi & Inspirasi](#16-referensi--inspirasi)
-17. [Lampiran A — Checklist Eksekusi v1.1](#lampiran-a--checklist-eksekusi-v11)
+17. [Lampiran A — Checklist Eksekusi v1.4](#lampiran-a--checklist-eksekusi-v14)
 18. [Lampiran B — Contoh File Konfigurasi & Manifest](#lampiran-b--contoh-file-konfigurasi--manifest)
 19. [Lampiran C — Pernyataan Akuntabilitas](#lampiran-c--pernyataan-akuntabilitas)
 
@@ -78,10 +78,11 @@ Sebagai Penanggung Jawab Proyek — merangkap perencana, analis, quality control
 | **D-12** | **Ruang lingkup dibekukan per rilis:** MVP (Bagian 7) adalah komitmen rilis pertama. Fitur pengaya masuk v1.5. Marketplace, cloud sync, dan window thumbnail ditunda. | Mencegah scope creep — penyebab utama proyek tidak pernah rilis. Setiap fitur harus masuk salah satu kategori sebelum dikerjakan. | Ditolak: semua ide masuk MVP. Diterima: MVP terkunci, penambahan hanya lewat revisi dokumen yang disetujui Penanggung Jawab. |
 | **D-13** | **Resolusi acuan minimum pengujian UI adalah 1366x768.** Semua tata letak Island/Dock/Widget harus terbaca dan tidak menutupi area kerja pada resolusi ini. | Mesin target aktual (V-02) adalah laptop 1366x768, bukan monitor eksternal 1920x1080 ataupun 2560x1440. | Ditolak: menguji hanya di resolusi besar lalu berasumsi "mengecil sendiri". Diterima: 1366x768 sebagai batas bawah yang wajib lulus. **Sumber: ADR-0001 (W-02).** |
 | **D-14** | **Pembaruan daftar jendela di-debounce ±50 ms sebelum render Dock.** Beberapa `PropertyNotify` beruntun harus menjadi satu render. | Latensi event terukur 777 µs di mesin target (V-05); tanpa debounce, membuka 5 jendela sekaligus memicu 5 render. | Ditolak: render langsung per event. Diterima: debounce 50 ms dengan render akhir tetap dijamin. **Sumber: ADR-0001 (W-03).** |
-| **D-15** | **Uji manual C-1 (click-through jendela transparan) adalah gerbang wajib Fase 6.** Jika gagal, desain auto-hide ditinjau sebelum implementasi. | Probe baca-saja tidak dapat membuktikan A1; ini satu-satunya asumsi kritis yang belum terbukti di mesin target. | Ditolak: menganggapnya "pasti berhasil". Diterima: gerbang eksplisit + tiga alternatif desain yang sudah disiapkan (ADR-0001 §4.2). |
+| **D-15** | **Uji manual C-1 (click-through jendela transparan) adalah gerbang wajib Fase 5′.** Jika gagal, desain auto-hide ditinjau sebelum implementasi. | Probe baca-saja tidak dapat membuktikan A1; ini satu-satunya asumsi kritis yang belum terbukti di mesin target. | Ditolak: menganggapnya "pasti berhasil". Diterima: gerbang eksplisit + tiga alternatif desain yang sudah disiapkan (ADR-0001 §4.2). *(Referensi fase diperbarui dari "Fase 6" lama ke "Fase 5′" sesuai D-19.)* |
 | **D-16** | **Nama berkas artefak tidak boleh memuat PII.** Laporan probe memakai `<distro>-<arch>-<timestamp>`, bukan hostname/username. | Laporan di-commit sebagai bukti ADR; nama seperti `<user>-<model-laptop>` adalah PII yang terindeks permanen jika repo dibuka. | Ditolak: hostname di nama berkas. Diterima: `safe_slug()` + alias kompatibel. **Sumber: ADR-0003.** |
 | **D-17** | **`reports/` di-commit selektif**, hanya laporan yang menjadi acuan ADR dan sudah diperiksa bebas PII. Laporan percobaan lokal tidak di-commit. | Mencegah repo dipenuhi noise dan mencegah artefak mesin pribadi ikut tersebar. | Ditolak: commit borongan. Diterima: seleksi per laporan. **Sumber: ADR-0003.** |
 | **D-18** | **Setiap commit diperiksa sebelum push**: tanpa `.env`, kunci, token, `target/`, `node_modules/`, serta tanpa username/hostname di berkas mana pun. | Sekali rahasia masuk history, `git rm` tidak menghapusnya — perlu `filter-repo`. Pencegahan jauh lebih murah. | Ditolak: mengandalkan review setelah push. Diterima: pemeriksaan pra-push + `.gitignore` + template PR. **Sumber: ADR-0003.** |
+| **D-19** | **Konsolidasi Fase 2–11 menjadi 6 fase (Fase 2′–7′) tanpa mengurangi Quality Gate.** | Roadmap lama memiliki 10 fase serial (F2–F11) dengan biaya transisi antar-fase yang berulang (branch, PR, gate, checklist per fase); konsolidasi memangkas biaya seremonial itu dan mempercepat dimulainya Fase 2. | Konsekuensi: ruang lingkup tidak berubah (D-12 tetap berlaku); setiap Quality Gate fase lama dipertahankan eksplisit di fase gabungannya dan lulus satu per satu; nomor fase baru tidak lagi sama dengan nomor fase historis; roadmap §11 dan checklist Lampiran A disusun ulang; Hardening tetap terpusat (inti Fase 6′) dan tidak disebar ke fase fitur; Wayland tetap independen (inti Fase 7′). Alternatif ditolak: tetap 10 fase (biaya seremonial berulang); konsolidasi lebih agresif seperti melebur F9 ke fase fitur (menghapus garis pemisah prototipe→produk). **Rincian: ADR-0005.** |
 
 ---
 
@@ -213,7 +214,7 @@ Tidak ada jendela fullscreen milik Raa-PockyIsland (D-01). Setiap komponen adala
 | **Panel / Launcher** | Panel tersembunyi untuk launcher, Quick Toggles, workspace, menu sistem | Tersembunyi, muncul saat dipanggil |
 | **Settings** | Jendela pengaturan minimal | Muncul dari tray/Panel, bukan selalu aktif |
 | **Widget** | Satu jendela per widget aktif | Transparan, tanpa dekorasi, posisi dari config |
-| **Wallpaper** | Ditangani XFCE (bukan Raa-PockyIsland) | — |
+| **Wallpaper** | Ditangani XFCE (bukan jendela Raa-PockyIsland) | — |
 
 ### 8.2. Maskot: PoKo
 
@@ -309,7 +310,7 @@ Mode selalu tampil: `"dock_mode": "always_visible"` menonaktifkan auto-hide dan 
 
 - Aplikasi memindai `widgets/`. Setiap sub-folder **dengan `widget.json` valid** adalah satu widget (D-05).
 - Satu WebView terpisah per widget aktif, diposisikan dari `config.json`.
-- *Hot reload* via file watcher / `tauri-plugin-hotswap` (setelah validasi keamanan di Fase 2).
+- *Hot reload* via file watcher / `tauri-plugin-hotswap` (setelah validasi keamanan di Fase 2′).
 - Widget bawaan MVP: Jam Analog, Cuaca, System Monitor, Music Controller, Calendar.
 - Widget tanpa manifest valid **tidak dimuat** dan dicatat di log dengan alasan jelas.
 
@@ -526,8 +527,10 @@ Aturan API:
 ## 11. Roadmap Eksekusi
 
 > Roadmap disusun sebagai **urutan fase logis**. Setiap fase dapat berhenti, diulang, atau diperlambat. Roadmap ini **tidak menggunakan estimasi hari** — cukup fase, keterangan pekerjaan, dan deskripsinya. Setiap fase memiliki **Quality Gate** yang wajib lulus sebelum lanjut (Bagian 12).
+>
+> **v1.4 (D-19):** Fase 2–11 lama dikonsolidasikan menjadi 6 fase (**Fase 2′–7′**) **tanpa mengurangi Quality Gate**. Yang digabungkan adalah batas fase, bukan konten verifikasi — setiap gate fase lama dipertahankan eksplisit di fase gabungannya dan lulus satu per satu. Pemetaan lengkap item lama → fase baru tercatat di ADR-0005; nomor fase historis (F2–F11) hanya berlaku pada dokumen lama.
 
-### Fase 0: Validasi & Spike Teknis
+### Fase 0: Validasi & Spike Teknis *(selesai — ADR-0001)*
 
 **Tujuan:** Membuktikan asumsi teknis riskiest sebelum investasi besar.
 
@@ -550,7 +553,7 @@ Aturan API:
 
 ---
 
-### Fase 1: Fondasi Shell, Config & Kualitas
+### Fase 1: Fondasi Shell, Config & Kualitas *(selesai di sandbox — ADR-0004; uji manual mesin target M-1..M-3 tersisa)*
 
 **Tujuan:** Kerangka aplikasi yang aman dan terukur sejak awal.
 
@@ -573,9 +576,9 @@ Aturan API:
 
 ---
 
-### Fase 2: Widget Engine, Manifest & Keamanan
+### Fase 2′: Widget Engine + Konten Bawaan *(konsolidasi F2 + F8)*
 
-**Tujuan:** Sistem "Tambah Widget = Tambah Folder" yang aman dan tervalidasi.
+**Tujuan:** Sistem "Tambah Widget = Tambah Folder" yang aman dan tervalidasi, sekaligus puncak fleksibilitas dan kelengkapan konten MVP.
 
 **Yang Dikerjakan:**
 
@@ -583,152 +586,102 @@ Aturan API:
 - Membuat satu WebView per widget aktif dengan posisi dari `config.json`.
 - Mengimplementasikan allowlist command + izin per widget (D-04) dan batas direktori aset.
 - Mengimplementasikan lifecycle widget dan isolasi error (widget gagal tidak menjatuhkan aplikasi).
-- Membuat template widget resmi + satu widget bukti konsep (Jam Analog).
-- Menyiapkan *hot reload* widget/tema dari file watcher.
-
-**Deskripsi:** Ini fitur inti produk. Keamanan dibangun bersama engine-nya, bukan ditambahkan belakangan.
-
-**Deliverable:** Widget engine dengan manifest, ACL, template, dan *hot reload*.
-
-**Kriteria Selesai:** Folder widget valid tampil otomatis; folder tanpa manifest tidak dimuat dan tercatat di log; widget tanpa izin tidak dapat memanggil command terlarang (diuji).
-
-**Quality Gate:** Uji keamanan ACL lulus + uji isolasi error widget lulus.
-
----
-
-### Fase 3: PoKo Dynamic Island & Quick Toggles
-
-**Tujuan:** Island hidup dengan state machine yang jelas.
-
-**Yang Dikerjakan:**
-
-- Mengimplementasikan state machine PoKo dengan prioritas `Notification > Music > System > Idle` (D-10) + antrian notifikasi.
-- Mengintegrasikan MPRIS via `zbus` untuk state Music dan notifikasi D-Bus untuk state Notification.
-- Mengimplementasikan animasi mengembang/menyusut (CSS transitions / WAAPI).
-- Mengimplementasikan Quick Toggles (WiFi, Bluetooth, volume, brightness) di Panel.
-- Menyiapkan auto-hide Island saat jendela fullscreen aktif (D-08).
-
-**Deskripsi:** PoKo adalah wajah produk. State machine yang tegas mencegah tampilan berebut dan animasi patah-patah.
-
-**Deliverable:** PoKo dengan keempat state, antrian notifikasi, Quick Toggles, dan perilaku fullscreen.
-
-**Kriteria Selesai:** Musik + notifikasi bersamaan menampilkan notifikasi dulu; fullscreen menyembunyikan Island; Quick Toggles berfungsi.
-
-**Quality Gate:** Uji skenario prioritas state + uji fullscreen lulus.
-
----
-
-### Fase 4: Raa-Dock — Pinned Apps
-
-**Tujuan:** Dock menampilkan dan menjalankan pinned apps.
-
-**Yang Dikerjakan:**
-
-- Mengimplementasikan pembacaan `.desktop` (`freedesktop-file-parser`) dan resolusi icon (`freedesktop`).
-- Merender daftar ikon via IPC ke frontend sebagai baris `<img>`.
-- Mengimplementasikan klik untuk menjalankan aplikasi via `Exec=`.
-- Menerapkan tampilan dasar lewat `dock.css` + CSS variables tema.
-- Menyiapkan data grouping per aplikasi (fondasi untuk Fase 5).
-
-**Deskripsi:** Fondasi visual dan fungsional Dock. Daftar pinned diatur dari `config.json` dan Settings (Fase 7).
-
-**Deliverable:** Dock dengan pinned apps yang dapat dijalankan.
-
-**Kriteria Selesai:** Klik ikon membuka aplikasi yang sesuai; icon tampil benar untuk aplikasi terinstal umum.
-
-**Quality Gate:** Uji daftar aplikasi terinstal di mesin target lulus.
-
----
-
-### Fase 5: Raa-Dock — Running Apps, Grouping & Workspace
-
-**Tujuan:** Dock mencerminkan jendela yang sedang terbuka secara real-time.
-
-**Yang Dikerjakan:**
-
-- Mengintegrasikan `x-win` + event `PropertyNotify` untuk daftar/icon jendela (polling hanya fallback).
-- Menggabungkan pinned + running tanpa duplikasi via `app_id`/`StartupWMClass`, dengan grouping dan badge jumlah jendela.
-- Mengimplementasikan indikator running, *tooltip*, menu konteks (pin/unpin, tutup semua, fokus), dan fokus via `_NET_ACTIVE_WINDOW`.
-- Mengimplementasikan indikator workspace XFCE di Panel.
-
-**Deskripsi:** Fase yang membuat Dock terasa seperti dock sungguhan: ikon muncul saat aplikasi dibuka dan klik membawa fokus ke jendela yang tepat.
-
-**Deliverable:** Dock pinned + running tergabung, grouping, menu konteks, dan indikator workspace.
-
-**Kriteria Selesai:** Buka/tutup aplikasi dan ikon Dock berubah secara real-time tanpa duplikat; klik ikon memfokuskan jendela yang benar.
-
-**Quality Gate:** Uji buka/tutup/fokus banyak aplikasi lulus tanpa flicker berlebihan.
-
----
-
-### Fase 6: Raa-Dock — Auto-Hide, Hover & Fullscreen
-
-**Tujuan:** Perilaku dock iOS yang halus dan aman di semua skenario.
-
-**Yang Dikerjakan:**
-
-- Mengimplementasikan polling kursor via `x11rb` hanya saat Dock tersembunyi, dengan `hover_margin` dan `hide_delay_ms` dari config.
-- Menghubungkan logika `setIgnoreCursorEvents` + animasi muncul/sembunyi.
-- Menyediakan mode `"dock_mode": "always_visible"`.
-- Mengimplementasikan auto-hide Dock saat jendela fullscreen aktif.
-
-**Deskripsi:** Dock tersembunyi di tepi bawah, muncul saat kursor mendekat, dan hanya dapat diklik saat muncul — tanpa menghalangi klik desktop saat tersembunyi.
-
-**Deliverable:** Auto-hide/hover halus + mode selalu tampil + perilaku fullscreen.
-
-**Kriteria Selesai:** Dock berperilaku seperti dock iOS dan tidak menutupi aplikasi fullscreen.
-
-**Quality Gate:** Uji hover, jeda sembunyi, dan fullscreen lulus; tidak ada klik yang tertahan saat Dock tersembunyi.
-
----
-
-### Fase 7: Panel, Launcher, Search & Settings Minimal
-
-**Tujuan:** Melengkapi fungsi desktop dan memberi pengguna kontrol tanpa edit file.
-
-**Yang Dikerjakan:**
-
-- Membuat Panel tersembunyi via global shortcut / klik Island.
-- Membuat Launcher dari `.desktop` dengan pencarian fuzzy.
-- Membuat menu sistem (shutdown, reboot, lock, settings).
-- Membuat Settings GUI minimal (D-06): toggle komponen, atur pinned apps, toggle widget, pilih tema — semua menulis ke `config.json`.
-- Menyatukan kontrol tampil/sembunyi Dock & Widget dari Panel/Settings.
-
-**Deskripsi:** Fase ini menyatukan semua komponen menjadi satu ekosistem yang dapat dikontrol pengguna awam maupun ahli.
-
-**Deliverable:** Panel, Launcher pencarian, menu sistem, dan Settings minimal yang berfungsi.
-
-**Kriteria Selesai:** Pengguna dapat meluncurkan aplikasi via pencarian, mengubah pinned apps dari Settings, dan perubahan tersimpan di `config.json`.
-
-**Quality Gate:** Uji alur Settings → config → restart konsisten lulus.
-
----
-
-### Fase 8: Tema, Widget Bawaan & Kontribusi
-
-**Tujuan:** Puncak fleksibilitas dan kelengkapan konten MVP.
-
-**Yang Dikerjakan:**
-
+- Membuat template widget resmi (`widgets/_template/`) + widget bukti konsep Jam Analog.
+- Menyiapkan *hot reload* widget/tema dari file watcher (validasi keamanan §9.5).
 - Mendokumentasikan CSS variables tema dan struktur widget/manifest.
-- Melengkapi widget bawaan: Cuaca, System Monitor, Music Controller, Calendar (selain Jam Analog).
+- Melengkapi widget bawaan: Cuaca, System Monitor, Music Controller, Calendar — melengkapi Jam Analog.
 - Menyediakan tema Dock bawaan: "iOS Glass" dan "Minimal Dark".
 - Memastikan *hot reload* tema/widget tanpa *rebuild* dan tanpa restart.
 - Menyiapkan panduan kontribusi widget untuk kontributor luar.
 
-**Deskripsi:** Pengguna dapat mendesain ulang tampilan hanya dengan mengedit file, dan kontributor dapat menambah widget dengan mengikuti template resmi.
+**Deskripsi:** Ini fitur inti produk. Keamanan dibangun bersama engine-nya, bukan ditambahkan belakangan; konten bawaan (widget + tema) dan dokumentasi kustomisasi membuat sistem ini langsung berguna dan dapat dikontribusikan. Pengguna dapat mendesain ulang tampilan hanya dengan mengedit file.
 
-**Deliverable:** Set widget + tema bawaan lengkap, dokumentasi kustomisasi, dan panduan kontribusi.
+**Deliverable:** Widget engine dengan manifest, ACL, template, *hot reload*, set widget + tema bawaan lengkap, dokumentasi kustomisasi, dan panduan kontribusi.
 
-**Kriteria Selesai:** Perubahan CSS langsung terlihat; widget bawaan semua berfungsi; kontributor dapat membuat widget baru dari template tanpa bantuan langsung.
+**Kriteria Selesai:** Folder widget valid tampil otomatis; folder tanpa manifest tidak dimuat dan tercatat di log; widget tanpa izin tidak dapat memanggil command terlarang (diuji); perubahan CSS langsung terlihat; seluruh widget bawaan berfungsi; kontributor dapat membuat widget baru dari template tanpa bantuan langsung.
 
-**Quality Gate:** Uji *hot reload* + uji widget bawaan di mesin target lulus.
+**Quality Gate:** Uji keamanan ACL lulus + uji isolasi error widget lulus + uji *hot reload* + uji widget bawaan di mesin target lulus.
 
 ---
 
-### Fase 9: Hardening Produksi
+### Fase 3′: PoKo Island + Quick Toggles + Kerangka Panel *(konsolidasi F3 + bagian Quick Toggles F7)*
 
-**Tujuan:** Mengubah fitur lengkap menjadi produk yang aman, cepat, dan terawat.
+**Tujuan:** Island hidup dengan state machine yang jelas, plus akses cepat Quick Toggles lewat kerangka Panel minimal.
+
+**Yang Dikerjakan:**
+
+- Mengimplementasikan state machine PoKo dengan prioritas `Notification > Music > System > Idle` (D-10) + antrean notifikasi (satu tampil, sisanya menunggu).
+- Mengintegrasikan MPRIS via `zbus` untuk state Music dan notifikasi D-Bus untuk state Notification.
+- Mengimplementasikan animasi mengembang/menyusut (CSS transitions / WAAPI).
+- Mengimplementasikan Quick Toggles (WiFi, Bluetooth, volume, brightness) via D-Bus.
+- Membuat **kerangka minimal Panel** — jendela tersembunyi yang muncul via global shortcut / klik Island, hanya sebagai wadah Quick Toggles (Launcher, menu sistem, dan Settings menyusul di Fase 4′).
+- Menyiapkan auto-hide Island saat jendela fullscreen aktif (D-08).
+
+**Deskripsi:** PoKo adalah wajah produk. State machine yang tegas mencegah tampilan berebut dan animasi patah-patah. Panel hadir dini hanya sebesar kebutuhan Quick Toggles — sisanya menyusul di Fase 4′.
+
+**Deliverable:** PoKo dengan keempat state, antrean notifikasi, Quick Toggles berfungsi di kerangka Panel, dan perilaku fullscreen.
+
+**Kriteria Selesai:** Musik + notifikasi bersamaan menampilkan notifikasi dulu; fullscreen menyembunyikan Island; Quick Toggles berfungsi.
+
+**Quality Gate:** Uji skenario prioritas state + uji fullscreen lulus + fungsi Quick Toggles lulus.
+
+---
+
+### Fase 4′: Dock Pinned + Launcher + Settings Minimal *(konsolidasi F4 + bagian Launcher/Settings F7)*
+
+**Tujuan:** Dock menampilkan dan menjalankan pinned apps; pengguna awam dapat meluncurkan aplikasi dan mengubah pengaturan tanpa edit file.
+
+**Yang Dikerjakan:**
+
+- Mengimplementasikan pembacaan `.desktop` (`freedesktop-file-parser`) dan resolusi icon (`freedesktop`) mengikuti Icon Theme Freedesktop.
+- Merender daftar ikon via IPC ke frontend sebagai baris `<img>` / data URL / aset Tauri.
+- Mengimplementasikan klik untuk menjalankan aplikasi via `Exec=`.
+- Menerapkan tampilan dasar lewat `dock.css` + CSS variables tema.
+- Menyiapkan data grouping per aplikasi (fondasi untuk Fase 5′).
+- Membuat Launcher dari `.desktop` dengan **pencarian fuzzy**.
+- Melengkapi Panel di atas kerangka Fase 3′: menu sistem (shutdown, reboot, lock, settings) dan kontrol tampil/sembunyi Dock & Widget.
+- Membuat Settings GUI minimal (D-06): toggle komponen, atur pinned apps, toggle widget, pilih tema — semua menulis ke `config.json`.
+
+**Deskripsi:** Fondasi visual dan fungsional Dock disatukan dengan kontrol pengguna: daftar pinned diatur dari `config.json` dan Settings, peluncuran lewat pencarian, dan menu sistem — semua komponen kini dapat dikontrol pengguna awam maupun ahli.
+
+**Deliverable:** Dock dengan pinned apps yang dapat dijalankan, Launcher pencarian fuzzy, menu sistem, dan Settings minimal yang berfungsi.
+
+**Kriteria Selesai:** Klik ikon membuka aplikasi yang sesuai; ikon tampil benar untuk aplikasi terinstal umum; pengguna dapat meluncurkan aplikasi via pencarian; mengubah pinned apps dari Settings tersimpan di `config.json` dan konsisten setelah restart.
+
+**Quality Gate:** Uji daftar aplikasi terinstal di mesin target lulus + uji alur Settings → config → restart konsisten lulus + pencarian Launcher akurat.
+
+---
+
+### Fase 5′: Dock Running + Grouping + Auto-Hide + Fullscreen *(konsolidasi F5 + F6)*
+
+**Tujuan:** Dock mencerminkan jendela yang sedang terbuka secara real-time dan berperilaku halus seperti dock iOS di semua skenario.
+
+**Yang Dikerjakan:**
+
+- Mengintegrasikan `x-win` + event `PropertyNotify` pada `_NET_CLIENT_LIST` untuk daftar/ikon jendela — event-driven primer dengan debounce ±50 ms (D-09, D-14); polling hanya fallback.
+- Menggabungkan pinned + running tanpa duplikasi via `app_id`/`StartupWMClass`, dengan grouping dan badge jumlah jendela.
+- Mengimplementasikan indikator running, *tooltip*, menu konteks (pin/unpin, tutup semua, fokus), dan fokus via `_NET_ACTIVE_WINDOW`.
+- Mengimplementasikan indikator workspace XFCE di Panel (`_NET_CURRENT_DESKTOP`).
+- Mengimplementasikan polling kursor via `x11rb` hanya saat Dock tersembunyi, dengan `hover_margin` (2–5 px) dan `hide_delay_ms` (±500 ms) dari config.
+- Menghubungkan logika `setIgnoreCursorEvents` + animasi muncul/sembunyi.
+- Menyediakan mode `"dock_mode": "always_visible"`.
+- Mengimplementasikan auto-hide Dock saat jendela fullscreen aktif (`_NET_WM_STATE_FULLSCREEN`).
+
+**Deskripsi:** Fase yang membuat Dock terasa seperti dock sungguhan: ikon muncul saat aplikasi dibuka, klik membawa fokus ke jendela yang tepat, dan dock tersembunyi tidak menahan satu klik pun di desktop.
+
+**⚠️ Prasyarat kritis (D-15):** Gate **C-1 (click-through jendela transparan)** wajib terverifikasi ulang di fase ini — jika hasil Fase 0 adalah "PASS WITH WARNINGS", Fase 5′ harus membuktikan kembali bahwa Dock dalam keadaan tersembunyi tidak memblokir klik. Jika gagal, desain auto-hide ditinjau sebelum implementasi (alternatif di ADR-0001 §4.2).
+
+**Deliverable:** Dock pinned + running tergabung, grouping, menu konteks, indikator workspace, auto-hide/hover halus, mode selalu tampil, perilaku fullscreen.
+
+**Kriteria Selesai:** Buka/tutup aplikasi dan ikon Dock berubah real-time tanpa duplikat; klik ikon memfokuskan jendela yang benar; Dock tidak menutupi aplikasi fullscreen; tidak ada klik yang tertahan saat Dock tersembunyi.
+
+**Quality Gate:** Uji buka/tutup/fokus banyak aplikasi lulus tanpa flicker berlebihan + uji hover, jeda sembunyi, dan fullscreen lulus + **verifikasi ulang C-1**.
+
+---
+
+### Fase 6′: Hardening + Packaging Dry-Run *(konsolidasi F9 + bagian dry-run F11)*
+
+**Tujuan:** Mengubah fitur lengkap menjadi produk yang aman, cepat, dan terawat — dan membuktikan paketnya dapat diinstal bersih, tanpa menutup rilis.
 
 **Yang Dikerjakan:**
 
@@ -737,54 +690,40 @@ Aturan API:
 - Aksesibilitas: navigasi keyboard untuk Dock/Panel/Launcher, fokus yang terlihat, kontras tema bawaan yang memadai.
 - Penanganan kondisi khusus terverifikasi: compositor mati, HiDPI, monitor primer, WebKit tidak memenuhi syarat, widget error.
 - Melengkapi Diagnostics page dan log untuk dukungan pengguna.
-- Menjalankan seluruh quality gates (Bagian 12) dan memperbaiki temuan.
+- Menjalankan seluruh quality gates (Bagian 12) dan memperbaiki semua temuan.
+- **Dry-run packaging:** membuat paket `.deb`/AppImage dan melakukan verifikasi instalasi bersih di mesin target — tanpa signing dan tanpa tag rilis final (keduanya di Fase 7′).
 
-**Deskripsi:** Fase ini adalah pembeda prototipe dan produk. Tidak ada jalan pintas: semua temuan audit harus ditutup sebelum rilis.
+**Deskripsi:** Fase ini adalah pembeda prototipe dan produk. Tidak ada jalan pintas: semua temuan audit harus ditutup sebelum bagian rilis final. Dry-run packaging dipindah ke sini agar masalah instalasi ketahuan sebelum finalisasi.
 
-**Deliverable:** Laporan audit + hasil optimasi + Diagnostics lengkap + semua gate hijau.
+**Deliverable:** Laporan audit + hasil optimasi + Diagnostics lengkap + paket dry-run terverifikasi + semua gate hijau.
 
-**Kriteria Selesai:** Audit keamanan bersih, target performa Bagian 14 terpenuhi, dan checklist aksesibilitas dasar lulus.
+**Kriteria Selesai:** Audit keamanan bersih (tanpa temuan yang belum ditutup); target performa Bagian 14 tercapai (~150–250 MB untuk 5–8 widget); checklist aksesibilitas dasar lulus; instalasi bersih dry-run lulus.
 
-**Quality Gate:** Penandatanganan rilis oleh Penanggung Jawab Proyek setelah semua gate lulus.
+**Quality Gate:** Penandatanganan tahap hardening oleh Penanggung Jawab Proyek setelah semua gate lulus + verifikasi instalasi bersih dry-run. (Penandatanganan rilis final tetap di Fase 7′.)
 
 ---
 
-### Fase 10: Wayland Path (Opsional, Masa Depan)
+### Fase 7′: Wayland (opsional) + Rilis Final *(konsolidasi F10 + bagian final F11)*
 
-**Tujuan:** Menyiapkan dukungan Wayland tanpa mengganggu jalur X11.
+**Tujuan:** Memastikan arsitektur tidak terkunci pada X11, lalu menutup rilis pertama sebagai produk yang dapat diinstal dan dibagikan.
 
 **Yang Dikerjakan:**
 
-- Mengeksplorasi `wlr-rs` dan `wlr-foreign-toplevel-management`.
+- Mengeksplorasi `wlr-rs` dan protokol `wlr-foreign-toplevel-management`.
 - Memastikan trait `WindowProvider` dapat diimplementasikan `WaylandWindowProvider` tanpa mengubah konsumennya.
 - Mengeksplorasi `gtk-layer-shell` di Tauri dan mencatat batasannya secara jujur di dokumen.
-
-**Deskripsi:** Opsional dan tidak menghalangi rilis pertama. Tujuannya memastikan arsitektur tidak terkunci pada X11.
-
-**Deliverable:** Abstraksi `WindowProvider` terverifikasi + catatan eksplorasi Wayland.
-
-**Kriteria Selesai:** Implementasi X11 tetap aktif; jalur Wayland terdokumentasi dan tidak merusak build X11.
-
----
-
-### Fase 11: Packaging, Signing & Rilis
-
-**Tujuan:** Produk siap diinstal dan dibagikan.
-
-**Yang Dikerjakan:**
-
-- Membuat paket `.deb` dan `AppImage` dengan dependensi WebKitGTK yang jelas.
+- Finalisasi paket `.deb` dan `AppImage` dengan dependensi WebKitGTK yang jelas.
 - Menyiapkan signing (jika auto-update v1.5 disiapkan) dan skrip struktur direktori default.
 - Menyusun dokumentasi pengguna lengkap dan halaman *about* dengan identitas PoKo.
-- Melakukan instalasi bersih di mesin target dan verifikasi autostart.
+- Melakukan instalasi bersih final di mesin target, verifikasi autostart, dan tag rilis.
 
-**Deskripsi:** Penutup yang mengubah kode menjadi rilis yang dapat diinstal pengguna lain.
+**Deskripsi:** Bagian Wayland bersifat opsional dan tidak menghalangi rilis X11; tujuannya memastikan arsitektur tidak terkunci pada X11. Bagian rilis final mengubah kode menjadi rilis pertama yang dapat diinstal pengguna lain.
 
-**Deliverable:** Paket instalasi, dokumentasi, dan rilis pertama.
+**Deliverable:** Abstraksi `WindowProvider` terverifikasi + catatan eksplorasi Wayland + paket final, dokumentasi, dan rilis pertama.
 
-**Kriteria Selesai:** Instalasi bersih berhasil, aplikasi berjalan sebagai autostart, dan seluruh kriteria keberhasilan Bagian 15 terpenuhi.
+**Kriteria Selesai:** Jalur X11 tidak terpengaruh dan build X11 tetap hijau; jalur Wayland terdokumentasi; instalasi bersih berhasil; aplikasi berjalan sebagai autostart; seluruh kriteria keberhasilan Bagian 15 terpenuhi.
 
-**Quality Gate:** Verifikasi instalasi bersih + penandatanganan rilis final.
+**Quality Gate:** Jalur X11 tidak terpengaruh + DoD final (Bagian 15.2) terpenuhi seluruhnya + penandatanganan rilis final.
 
 ---
 
@@ -794,14 +733,14 @@ Aturan API:
 
 | Jenis | Fokus | Wajib di Fase |
 | :--- | :--- | :--- |
-| Unit test Rust | Parser config/manifest, migrasi, penggabungan pinned+running, state machine PoKo | 1–6 |
-| Uji keamanan | ACL deny-by-default, CSP, batas aset, input tidak tepercaya | 2, 9 |
-| Uji integrasi sistem | `.desktop`, icon theme, EWMH/event X11, MPRIS, D-Bus, fokus jendela | 3–6 |
-| Uji perilaku | Auto-hide, prioritas state, fullscreen, compositor, HiDPI, monitor primer | 3, 6, 9 |
-| Uji widget & tema | Manifest valid/invalid, penempatan, *hot reload*, isolasi error | 2, 8 |
-| Uji stabilitas | Crash satu widget tidak menjatuhkan aplikasi; config rusak tidak crash; autostart konsisten | 1, 9 |
-| Uji performa | RAM/CPU dengan 5–8 widget + Dock aktif | 0, 9 |
-| Uji instalasi bersih | Paket di mesin target tanpa instalasi sebelumnya | 11 |
+| Unit test Rust | Parser config/manifest, migrasi, penggabungan pinned+running, state machine PoKo | 1, 2′, 3′, 5′ |
+| Uji keamanan | ACL deny-by-default, CSP, batas aset, input tidak tepercaya | 2′, 6′ |
+| Uji integrasi sistem | `.desktop`, icon theme, EWMH/event X11, MPRIS, D-Bus, fokus jendela | 3′–5′ |
+| Uji perilaku | Auto-hide, prioritas state, fullscreen, compositor, HiDPI, monitor primer | 3′, 5′, 6′ |
+| Uji widget & tema | Manifest valid/invalid, penempatan, *hot reload*, isolasi error | 2′ |
+| Uji stabilitas | Crash satu widget tidak menjatuhkan aplikasi; config rusak tidak crash; autostart konsisten | 1, 6′ |
+| Uji performa | RAM/CPU dengan 5–8 widget + Dock aktif | 0, 6′ |
+| Uji instalasi bersih | Paket di mesin target tanpa instalasi sebelumnya | 6′ (dry-run), 7′ (final) |
 
 ### 12.2. Quality Gates (Syarat Lanjut & Rilis)
 
@@ -824,7 +763,7 @@ Setiap gate wajib lulus; kegagalan menghentikan lanjut ke fase berikutnya.
 | **Compositor mati** | Jendela transparan jadi hitam/kotak | Deteksi + mode solid fallback + notifikasi (D-08). |
 | **Konsumsi memori WebView** | Berat dibanding panel native | Target ~150–250 MB untuk 5–8 widget; lazy-load, jeda widget tersembunyi, cache icon. |
 | **`x-win` hanya X11** | Tidak berfungsi di Wayland | X11 adalah target v1; abstraksi `WindowProvider` untuk Wayland (D-03). |
-| **Layer-shell di Tauri** | Penempatan Wayland tidak sehalus native | Eksplorasi jujur di Fase 10; tidak menghalangi rilis X11. |
+| **Layer-shell di Tauri** | Penempatan Wayland tidak sehalus native | Eksplorasi jujur di Fase 7′; tidak menghalangi rilis X11. |
 | **Polling kursor membebani CPU** | Boros resource | Event-driven primer; polling hanya saat Dock tersembunyi, interval 150–250 ms. |
 | **`setIgnoreCursorEvents` di Linux** | Klik tertahan jendela transparan | Uji di Fase 0; jendela kecil saja (tanpa fullscreen); fallback ukuran jendela lebih kecil. |
 | **Duplikasi pinned + running** | Dock berantakan | Penggabungan `app_id`/`StartupWMClass` + grouping + badge jumlah. |
@@ -863,7 +802,7 @@ Setiap gate wajib lulus; kegagalan menghentikan lanjut ke fase berikutnya.
 
 Rilis dinyatakan selesai hanya jika **semua** terpenuhi:
 
-- [ ] Seluruh kriteria selesai Fase 0–9 dan 11 terpenuhi.
+- [ ] Seluruh kriteria selesai Fase 0–1 dan Fase 2′–6′, serta bagian rilis final Fase 7′, terpenuhi.
 - [ ] Semua quality gates Bagian 12 lulus dan tercatat.
 - [ ] Audit keamanan bersih (ACL, CSP, input tidak tepercaya).
 - [ ] Target performa Bagian 14 terukur dan terpenuhi.
@@ -889,47 +828,58 @@ Rilis dinyatakan selesai hanya jika **semua** terpenuhi:
 
 ---
 
-## Lampiran A — Checklist Eksekusi v1.1
+## Lampiran A — Checklist Eksekusi v1.4
 
-### Fondasi & Keamanan
+> Dikelompokkan ulang sesuai roadmap v1.4 (D-19). Setiap checkbox dari v1.3
+> dipertahankan; hanya dipindah ke bawah judul fase barunya. Item Fase 0–1
+> ditandai selesai sesuai progres aktual (ADR-0001, ADR-0004).
 
-- [ ] Validasi transparansi, posisi, compositor, event X11, dan baseline resource (Fase 0)
-- [ ] Struktur repo + CI (fmt, clippy, test, audit) hijau
-- [ ] Config versioned + migrasi + backup + fallback aman
-- [ ] Logging `tracing` + Diagnostics page dasar
-- [ ] Capabilities/ACL + CSP per jenis jendela
-- [ ] Tray PoKo, global shortcut, autostart
+### Fase 0–1 — Fondasi & Keamanan *(sudah dieksekusi)*
 
-### Widget & Island
+- [x] Validasi transparansi, posisi, compositor, event X11, dan baseline resource (Fase 0)
+- [x] Struktur repo + CI (fmt, clippy, test, audit) hijau
+- [x] Config versioned + migrasi + backup + fallback aman
+- [x] Logging `tracing` + Diagnostics page dasar
+- [x] Capabilities/ACL + CSP per jenis jendela
+- [x] Tray PoKo, global shortcut, autostart *(uji manual M-1..M-3 di mesin target tersisa — `docs/PHASE1-CHECKLIST.md` §H)*
+
+### Fase 2′ — Widget Engine + Konten Bawaan
 
 - [ ] Pemindai widget + validasi `widget.json`
 - [ ] WebView per widget + penempatan dari config
 - [ ] Allowlist command + izin per widget teruji
 - [ ] Isolasi error widget teruji
 - [ ] *Hot reload* widget/tema berfungsi
-- [ ] State machine PoKo + antrian notifikasi
+- [ ] Widget bawaan lengkap (Jam, Cuaca, System Monitor, Music, Calendar)
+- [ ] Tema bawaan (default, iOS Glass, Minimal Dark)
+
+### Fase 3′ — PoKo Island + Quick Toggles
+
+- [ ] State machine PoKo + antrean notifikasi
 - [ ] Quick Toggles berfungsi
 - [ ] Auto-hide Island saat fullscreen
 
-### Raa-Dock, Panel & Settings
+### Fase 4′ — Dock Pinned, Panel & Settings
 
 - [ ] Pinned apps dari `.desktop` + icon theme
-- [ ] Running apps event-driven + grouping + badge
-- [ ] Fokus jendela + tooltip + menu konteks
-- [ ] Auto-hide/hover + mode selalu tampil
 - [ ] Panel, Launcher pencarian fuzzy, indikator workspace
 - [ ] Menu sistem
 - [ ] Settings GUI minimal menulis ke `config.json`
 
-### Rilis
+### Fase 5′ — Dock Running & Auto-Hide
 
-- [ ] Widget bawaan lengkap (Jam, Cuaca, System Monitor, Music, Calendar)
-- [ ] Tema bawaan (default, iOS Glass, Minimal Dark)
+- [ ] Running apps event-driven + grouping + badge
+- [ ] Fokus jendela + tooltip + menu konteks
+- [ ] Auto-hide/hover + mode selalu tampil
+- [ ] C-1 click-through terverifikasi ulang saat Dock tersembunyi (D-15)
+
+### Fase 6′–7′ — Hardening & Rilis
+
 - [ ] Audit keamanan bersih
 - [ ] Target performa terpenuhi
 - [ ] Aksesibilitas dasar lulus
 - [ ] Abstraksi `WindowProvider` untuk Wayland disiapkan
-- [ ] Paket instalasi + dokumentasi + instalasi bersih terverifikasi
+- [ ] Paket instalasi + dokumentasi + instalasi bersih terverifikasi (dry-run F6′, final F7′)
 - [ ] Penandatanganan rilis oleh Penanggung Jawab Proyek
 
 ---
@@ -997,11 +947,23 @@ Rilis dinyatakan selesai hanya jika **semua** terpenuhi:
 
 ## Lampiran C — Pernyataan Akuntabilitas
 
-Dokumen v1.1 ini menetapkan keputusan final atas arsitektur, ruang lingkup, dan standar kualitas Raa-PockyIsland. Keputusan D-01 sampai D-12 adalah keputusan Penanggung Jawab Proyek dan menjadi dasar eksekusi.
+Dokumen v1.4 ini menetapkan keputusan final atas arsitektur, ruang lingkup, dan standar kualitas Raa-PockyIsland. Keputusan D-01 sampai D-19 adalah keputusan Penanggung Jawab Proyek dan menjadi dasar eksekusi.
+
+D-19 mencatat reorganisasi roadmap (konsolidasi Fase 2–11 menjadi Fase 2′–7′) tanpa mengubah ruang lingkup maupun melonggarkan Quality Gate.
 
 Setiap penyimpangan dari keputusan ini — termasuk penambahan fitur di luar MVP, perubahan stack, atau pelonggaran quality gates — hanya sah jika dicatat sebagai revisi dokumen yang disetujui Penanggung Jawab Proyek, beserta alasan dan konsekuensinya.
 
 Rilis pertama dinyatakan berhasil hanya jika Definition of Done di Bagian 15.2 terpenuhi secara utuh dan ditandatangani. Dengan pernyataan ini, arah proyek, batasannya, dan standar kualitasnya dapat dipertanggungjawabkan secara terbuka.
+
+---
+
+## Riwayat Revisi
+
+| Versi | Perubahan |
+| :--- | :--- |
+| 1.1 | Revisi production-grade awal; rincian di Bagian 3 |
+| 1.3 | Keputusan D-13…D-18 (hasil Fase 0 + privasi repo) |
+| **1.4** | **D-19: Fase 2–11 dikonsolidasikan menjadi Fase 2′–7′ tanpa mengurangi Quality Gate. §11 disusun ulang (6 fase baru), §12.1/§13/§15.2 dipetakan ulang, Lampiran A dikelompokkan ulang, Lampiran C diperbarui, D-15 & §9.5 disesuaikan. Rincian: ADR-0005.** |
 
 ---
 
