@@ -24,11 +24,32 @@ env:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # Rust: the Phase 0 spike. Formatting, lints, tests, and a headless run of
-  # the probe against a virtual X server with the EWMH fixture.
+  # Frontend: TypeScript strict + Vite build for all five window entries.
   # ---------------------------------------------------------------------------
-  spike:
-    name: spike / build · lint · test · probe
+  frontend:
+    name: frontend / typecheck · build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: npm ci
+        run: npm ci
+
+      - name: TypeScript strict check + Vite build
+        run: npm run build
+
+  # ---------------------------------------------------------------------------
+  # Rust: the app crate (src-tauri, incl. raa-core) and the Phase 0 spike.
+  # ---------------------------------------------------------------------------
+  rust:
+    name: rust / fmt · clippy · test
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
@@ -39,37 +60,46 @@ jobs:
         with:
           components: rustfmt, clippy
 
-      - name: Cache cargo registry and build
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: spike
-
-      - name: Install X11 test dependencies
+      - name: Install Tauri v2 build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            xvfb x11-utils libx11-dev libxcb1-dev pkg-config
+            libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev \
+            librsvg2-dev pkg-config xvfb x11-utils
+
+      # Tambahan (fase-1): ikon tray & hasil build frontend di-embed saat
+      # kompilasi oleh `tauri::generate_context!` — keduanya harus siap
+      # SEBELUM perintah cargo apa pun di job ini.
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Generate icons + build frontend (embedded at compile time)
+        run: |
+          python3 scripts/gen-icons.py
+          npm ci
+          npm run build
+
+      - name: Cache cargo registry and build
+        uses: Swatinem/rust-cache@v2
 
       - name: cargo fmt --check
-        working-directory: spike
         run: cargo fmt --all --check
 
       - name: cargo clippy (warnings are errors)
-        working-directory: spike
         run: cargo clippy --all-targets -- -D warnings
 
-      - name: cargo test
-        working-directory: spike
-        run: cargo test --all-targets --verbose
-
-      - name: Build release binaries
-        working-directory: spike
-        run: cargo build --release
+      - name: cargo test (app + spike)
+        run: cargo test --all --verbose
 
       - name: Phase 0 probe — headless smoke run
         run: |
+          cargo build --release -p raa-phase0-spike
           xvfb-run -a -s "-screen 0 2560x1440x24" \
-            spike/target/release/raa-phase0-probe --json reports/ci-headless.json
+            target/release/raa-phase0-probe --json reports/ci-headless.json
         # A headless Xvfb has no window manager, so EWMH checks are expected to
         # WARN. A FAIL on a mandatory check should break the build.
 
@@ -93,14 +123,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Tambahan (fase-1): toolchain untuk membangkitkan Cargo.lock bila
+      # belum ada (lockfile dikomit dari mesin target).
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
       - name: Install cargo-audit
         uses: taiki-e/install-action@v2
         with:
           tool: cargo-audit
 
       - name: Audit dependencies
-        working-directory: spike
-        run: cargo audit --deny warnings
+        run: |
+          [ -f Cargo.lock ] || cargo generate-lockfile
+          cargo audit --deny warnings
 
   # ---------------------------------------------------------------------------
   # Shell scripts: syntax check only. We deliberately do not claim shellcheck
@@ -173,7 +209,7 @@ jobs:
   gate:
     name: quality gate
     runs-on: ubuntu-24.04
-    needs: [spike, audit, scripts, docs]
+    needs: [frontend, rust, audit, scripts, docs]
     if: always()
     steps:
       - name: Aggregate result
@@ -182,4 +218,4 @@ jobs:
             echo "::error::One or more quality gates failed."
             exit 1
           fi
-          echo "All quality gates passed."
+          echo "All quality gates passed." 
