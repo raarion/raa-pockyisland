@@ -45,8 +45,8 @@ info "Membangun probe (release)…"
 if ! cargo build --release --manifest-path "$SPIKE/Cargo.toml" 2>&1 | tail -n 3; then
   die "build gagal — perbaiki lebih dulu, gate tidak dapat dijalankan"
 fi
-PROBE="$SPIKE/target/release/raa-phase0-probe"
-FIXTURE="$SPIKE/target/release/raa-ewmh-fixture"
+PROBE="$ROOT/target/release/raa-phase0-probe"
+FIXTURE="$ROOT/target/release/raa-ewmh-fixture"
 [ -x "$PROBE" ] || die "binary probe tidak ditemukan di $PROBE"
 ok "probe siap: $PROBE"
 

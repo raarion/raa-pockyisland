@@ -1,9 +1,10 @@
 # ---- Rust ----
+/target/
 /spike/target/
 **/*.rs.bk
 *.pdb
 
-# ---- Node / frontend (Phase 1+) ----
+# ---- Node / frontend ----
 node_modules/
 npm-debug.log*
 yarn-error.log*
@@ -12,8 +13,7 @@ dist/
 .vite/
 *.tsbuildinfo
 
-# ---- Tauri (Phase 1+) ----
-src-tauri/target/
+# ---- Tauri ----
 src-tauri/gen/schemas/
 
 # ---- Local tool runtime state ----
