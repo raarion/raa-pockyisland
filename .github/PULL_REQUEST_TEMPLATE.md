@@ -9,9 +9,10 @@
 
 ## Quality gate (charter §12)
 
-- [ ] `cd spike && cargo fmt --all --check`
-- [ ] `cd spike && cargo clippy --all-targets -- -D warnings`
-- [ ] `cd spike && cargo test`
+- [ ] `cargo fmt --all --check` (workspace: spike + src-tauri)
+- [ ] `cargo clippy --all-targets -- -D warnings`
+- [ ] `cargo test --all` (unit test raa-core + spike)
+- [ ] `npm run build` (TypeScript strict + Vite)
 - [ ] `for f in scripts/*.sh scripts/lib/*.sh; do bash -n "$f"; done`
 - [ ] `./scripts/phase0-check.sh --e2e`
 - [ ] No secret, token, `.env`, `target/`, or personal path added

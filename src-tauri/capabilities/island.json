@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "raa-island",
+  "description": "PoKo Island window: read config, receive events. No writes (charter B.3).",
+  "local": true,
+  "windows": ["island"],
+  "permissions": [
+    "core:default",
+    "core:event:default"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "raa-diagnostics",
+  "description": "Diagnostics page: reads its snapshot command. Read-only (D-11).",
+  "local": true,
+  "windows": ["diagnostics"],
+  "permissions": [
+    "core:default"
+  ]
+}

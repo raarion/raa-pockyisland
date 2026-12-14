@@ -1,0 +1,64 @@
+/**
+ * Theme CSS variables — the documented theming surface (charter §9.7).
+ * Phase 1 ships the `default` theme; `iOS Glass` + `Minimal Dark` (dock
+ * themes) arrive in Phase 8. Values are picked to stay readable at the
+ * reference floor resolution 1366x768 (D-13).
+ */
+:root {
+  /* PoKo identity */
+  --poko-accent: #f5a0ac;
+  --poko-accent-strong: #e2758a;
+  --poko-ink: #1c1b22;
+  --poko-paper: #f7f5f2;
+
+  /* Surfaces — transparent by default (compositor present); the solid-mode
+     fallback (D-08) overrides these at runtime when no compositor is found. */
+  --surface-glass: rgba(255, 255, 255, 0.55);
+  --surface-glass-strong: rgba(255, 255, 255, 0.78);
+  --surface-solid: #efece7;
+  --surface-border: rgba(0, 0, 0, 0.12);
+
+  /* Geometry */
+  --radius-pill: 999px;
+  --radius-card: 14px;
+  --gap-xs: 4px;
+  --gap-s: 8px;
+  --gap-m: 12px;
+  --gap-l: 20px;
+
+  /* Type */
+  --text-body: 14px;
+  --text-small: 12px;
+  --text-tiny: 10px;
+  --text-strong: #17161d;
+  --text-muted: rgba(28, 27, 34, 0.62);
+
+  /* Motion */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 120ms;
+  --dur-mid: 220ms;
+}
+
+/* Solid mode: applied by JS when diagnostics report compositor absent. */
+:root[data-solid-mode="true"] {
+  --surface-glass: var(--surface-solid);
+  --surface-glass-strong: var(--surface-solid);
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  font: var(--text-body)/1.45 system-ui, "Segoe UI", sans-serif;
+  color: var(--text-strong);
+  background: transparent; /* shell chrome windows are transparent (D-01) */
+  overflow: hidden;
+  user-select: none;
+}
+
+.card {
+  background: var(--surface-glass);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-card);
+  padding: var(--gap-m);
+}
