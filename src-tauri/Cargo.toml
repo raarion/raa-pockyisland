@@ -1,0 +1,39 @@
+[package]
+name = "raa-app"
+description = "Raa-PockyIsland Tauri v2 shell (Phase 1)"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.77"
+license = "MIT"
+publish = false
+default-run = "raa-pockyisland"
+
+[lib]
+name = "raa_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "raa-pockyisland"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+tracing-appender = "0.2"
+
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-positioner = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-autostart = "2"
+
+# X11 read-only integration (compositor detection, monitor geometry).
+x11rb = { version = "0.13", features = ["randr"] }
+
+[dev-dependencies]
+tempfile = "3"
