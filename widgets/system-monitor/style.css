@@ -1,0 +1,53 @@
+/* System Monitor — meter CPU/RAM mengikuti tema aktif. */
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  font: var(--text-body, 14px)/1.45 system-ui, sans-serif;
+  color: var(--text-strong, #17161d);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--gap-s, 8px);
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--gap-m, 12px);
+  background: var(--surface-glass, rgba(255, 255, 255, 0.55));
+  border: 1px solid var(--surface-border, rgba(0, 0, 0, 0.12));
+  border-radius: var(--radius-card, 14px);
+}
+
+.meter header {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-small, 12px);
+  font-weight: 600;
+}
+
+.bar {
+  height: 8px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--poko-accent-strong, #e2758a);
+  transition: width 400ms ease;
+}
+
+.status {
+  margin: 0;
+  min-height: 1em;
+  color: var(--text-muted, rgba(28, 27, 34, 0.62));
+  font-size: var(--text-tiny, 10px);
+}
