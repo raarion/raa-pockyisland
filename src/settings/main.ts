@@ -2,9 +2,10 @@
  * Settings — the ONLY window that may write config (charter B.3).
  * Phase 1 scope: component toggles (island/dock/panel) written to the same
  * config.json the CLI/hand-editing path uses — one source of truth (D-06).
- * Pinned-app list & theme picker arrive with Phase 7.
+ * Pinned-app list & theme picker arrive with Fase 4′.
  */
 import { configGet, configSave, type AppConfig } from "../shared/ipc";
+import { watchTheme } from "../shared/theme";
 
 const status = document.getElementById("status") as HTMLParagraphElement | null;
 const saveBtn = document.getElementById("save") as HTMLButtonElement | null;
@@ -82,4 +83,5 @@ for (const cb of Object.values(checkboxes)) {
 }
 saveBtn?.addEventListener("click", () => void save());
 
+void watchTheme();
 void load();

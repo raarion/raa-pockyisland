@@ -1,8 +1,9 @@
 /**
  * Theme CSS variables — the documented theming surface (charter §9.7).
- * Phase 1 ships the `default` theme; `iOS Glass` + `Minimal Dark` (dock
- * themes) arrive in Phase 8. Values are picked to stay readable at the
- * reference floor resolution 1366x768 (D-13).
+ * This bundle is the always-present base; the ACTIVE theme
+ * (theme://<nama>/variables.css, default | ios-glass | minimal-dark) is
+ * layered on top at runtime and follows hot reload. Values stay readable
+ * at the reference floor resolution 1366x768 (D-13).
  */
 :root {
   /* PoKo identity */
