@@ -279,8 +279,7 @@ fn main() {
             let dock_toggle =
                 MenuItemBuilder::with_id("toggle_dock", "Tampil/sembunyikan Dock").build(app)?;
             let widgets_reload =
-                MenuItemBuilder::with_id("reload_widgets", "Muat ulang widget")
-                    .build(app)?;
+                MenuItemBuilder::with_id("reload_widgets", "Muat ulang widget").build(app)?;
             let quit_item = MenuItemBuilder::with_id("quit", "Keluar").build(app)?;
             let menu = MenuBuilder::new(app)
                 .item(&settings_item)
