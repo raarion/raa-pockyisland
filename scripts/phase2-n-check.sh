@@ -32,7 +32,7 @@ mark()  { MARK="$(clean_log | wc -l)"; }
 since() { clean_log | tail -n +"$((MARK + 1))"; }
 wait_for() { # wait_for "teks tetap" detik
   local t=0; while [ "$t" -lt "$(($2 * 2))" ]; do
-    since | grep -qF -- "$1" && return 0; sleep 0.5; t=$((t + 1)); done; return 1; }
+    since | grep -F -- "$1" >/dev/null && return 0; sleep 0.5; t=$((t + 1)); done; return 1; }
 alive() { [ -n "$APP" ] && kill -0 "$APP" 2>/dev/null; }
 
 start_app() {
@@ -57,10 +57,17 @@ shot() { mkdir -p reports/local; local f="reports/local/$1-$STAMP.png"
 
 # ---------- util ----------
 screen_res() { xrandr --current 2>/dev/null | awk '/\*/{print $1; exit}'; }
-mem_tree() { # "nama MB" per proses + TOTAL, untuk $APP dan semua turunannya
-  ps -eo pid=,ppid=,rss=,comm= | awk -v root="$APP" '{p[$1]=$2; r[$1]=$3; c[$1]=$4}
+mem_tree() { # "nama RSS_MB PSS_MB" per proses + TOTAL, untuk $APP dan semua turunannya
+  local pid comm rss pss tr=0 tp=0
+  while read -r pid comm rss; do
+    pss="$(awk '/^Pss:/{printf "%.1f", $2/1024}' "/proc/$pid/smaps_rollup" 2>/dev/null)"; pss="${pss:-0}"
+    printf '%s %.1f %s\n' "$comm" "$(awk -v r="$rss" 'BEGIN{print r/1024}')" "$pss"
+    tr=$((tr + rss)); tp="$(awk -v a="$tp" -v b="$pss" 'BEGIN{print a+b}')"
+  done < <(ps -eo pid=,ppid=,rss=,comm= | awk -v root="$APP" '{p[$1]=$2; r[$1]=$3; c[$1]=$4}
     END{s[root]=1; ch=1; while(ch){ch=0; for(i in p) if(!(i in s) && (p[i] in s)){s[i]=1; ch=1}}
-    for(i in s) if(i in r){printf "%s %.1f\n", c[i], r[i]/1024; t+=r[i]} printf "TOTAL %.1f\n", t/1024}'; }
+    for(i in s) if(i in r) print i, c[i], r[i]}')
+  printf 'TOTAL %.1f %s\n' "$(awk -v r="$tr" 'BEGIN{print r/1024}')" "$tp"
+}
 cfg_py() { python3 - "$DATA/config.json" "$@" <<'PY'
 import json, sys
 p, mode = sys.argv[1], sys.argv[2]
@@ -131,12 +138,12 @@ test_n1() {
   local n; n="$(since | grep -oE 'widget aktif: [0-9]+' | tail -1 | grep -oE '[0-9]+')"
   [ "${n:-0}" = 5 ] && chk N-1b PASS "log: widget aktif = 5" || chk N-1b FAIL "log: widget aktif = 5" "terbaca: ${n:-tidak ada}"
   local id miss=""; for id in jam-analog cuaca system-monitor music-controller calendar; do
-    since | grep -qF "jendela widget '$id' dibuat" || miss="$miss $id"; done
+    since | grep -F "jendela widget '$id' dibuat" >/dev/null || miss="$miss $id"; done
   [ -z "$miss" ] && chk N-1c PASS "kelima jendela widget dibuat" || chk N-1c FAIL "kelima jendela widget dibuat" "tidak dibuat:$miss"
   local W H; W="$(screen_res | cut -dx -f1)"; H="$(screen_res | cut -dx -f2)"
   local r; r="$(cfg_py slots "$W" "$H" jam-analog cuaca system-monitor music-controller calendar 2>&1)"
   [ "$r" = OK ] && chk N-1d PASS "config.json: 5 slot aktif, posisi di dalam layar ${W}x${H}" || chk N-1d FAIL "config.json: 5 slot aktif di dalam layar" "$r"
-  if since | grep -qE ' (ERROR|PANIC)|panicked'; then chk N-1e FAIL "tidak ada ERROR/panic di log" "$(since | grep -E ' ERROR|panicked' | head -3 | sanitize)"; else chk N-1e PASS "tidak ada ERROR/panic di log"; fi
+  if since | grep -E ' (ERROR|PANIC)|panicked' >/dev/null; then chk N-1e FAIL "tidak ada ERROR/panic di log" "$(since | grep -E ' ERROR|panicked' | head -3 | sanitize)"; else chk N-1e PASS "tidak ada ERROR/panic di log"; fi
   MEM="$(mem_tree)"; shot n1
   manual N-1f "tampilan: 5 widget terlihat di layar + tray PoKo ada" "Apakah 5 widget terlihat di layar dan ikon tray PoKo muncul?"
 }
@@ -205,7 +212,7 @@ test_n5() {
   sleep 3
   chk N-5b PASS "aplikasi start dengan tema minimal-dark"
   ls "$DATA"/config.json.broken* >/dev/null 2>&1 && chk N-5c FAIL "config tidak dianggap rusak" "ditemukan .broken" || chk N-5c PASS "config tidak dianggap rusak"
-  since | grep -qF "theme:// 404" && chk N-5d FAIL "tidak ada 404 theme://" "$(since | grep -F 'theme:// 404' | head -2 | sanitize)" || chk N-5d PASS "tidak ada 404 theme://"
+  since | grep -F "theme:// 404" >/dev/null && chk N-5d FAIL "tidak ada 404 theme://" "$(since | grep -F 'theme:// 404' | head -2 | sanitize)" || chk N-5d PASS "tidak ada 404 theme://"
   shot n5
   manual N-5e "tampilan: seluruh UI (island, dock, widget) gelap" "Apakah seluruh UI kini bertema gelap (minimal-dark)?"
 }
@@ -241,7 +248,7 @@ write_report() {
     awk -F'\t' '{printf "- **%s** [%s] %s%s\n", $1, $2, $3, ($4!="" ? " — " $4 : "")}' "$RES"
     echo
     echo "## Memori saat 5 widget aktif (N-1)"; echo
-    echo "RSS per proses (MB; halaman bersama terhitung ganda, jadi TOTAL adalah batas atas):"; echo
+    echo "Kolom: proses, RSS (MB), PSS (MB). PSS membagi halaman bersama secara adil, jadi TOTAL PSS ≈ pemakaian nyata; TOTAL RSS adalah batas atas."; echo
     echo '```'; echo "${MEM:-tidak terukur}"; echo '```'
     echo
     echo "Acuan charter §14: ~150–250 MB untuk 5–8 widget."
@@ -266,7 +273,7 @@ finish_git() {
   done
   local br="docs/phase2-n-tests-${STAMP%T*}-$SLUG"
   git rev-parse --verify -q "$br" >/dev/null && br="$br-${STAMP#*T}"
-  git switch -q -c "$br" || die "gagal membuat branch $br"
+  if [ "$(git branch --show-current)" = main ]; then git switch -q -c "$br" || die "gagal membuat branch $br"; else br="$(git branch --show-current)"; fi
   git add -- "$REPORT" docs/PHASE2-CHECKLIST.md scripts/phase2-n-check.sh
   git commit -q -m "docs(phase-2): catat hasil uji mesin target N-1..N-5 ($SLUG)" \
     -m "N-1 $(status_of N-1) · N-2 $(status_of N-2) · N-3 $(status_of N-3) · N-4 $(status_of N-4) · N-5 $(status_of N-5). Laporan: $REPORT" \

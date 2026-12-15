@@ -137,7 +137,7 @@ D-01, D-04, D-05, D-06, D-12, D-13, D-19. Keputusan arsitektur fase ini:
 - [x] **N-4 🔴** Widget bawaan berfungsi: jam berdetak; cuaca memuat
   (butuh internet); monitor menampilkan angka riil; music menampilkan
   pemutar aktif; kalender menandai hari ini
-- [x] **N-5 🔴** Transparansi & tema: ganti `"theme": "minimal-dark"` di
+- [ ] **N-5 🔴** Transparansi & tema: ganti `"theme": "minimal-dark"` di
   config → restart → seluruh UI (island, dock, widget) ikut gelap
 
 ---

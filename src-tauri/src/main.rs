@@ -364,7 +364,8 @@ fn spawn_role_window(
         WindowRole::Settings | WindowRole::Diagnostics | WindowRole::Panel
     );
     let always_on_top = matches!(role, WindowRole::Island | WindowRole::Dock);
-    let html = format!("{}.html", role.label());
+    // Vite multi-page menaruh keluaran di dist/src/<peran>/index.html (bukan <peran>.html).
+    let html = format!("src/{}/index.html", role.label());
     let url = WebviewUrl::App(html.into());
 
     let builder = WebviewWindowBuilder::new(app, role.label(), url)
