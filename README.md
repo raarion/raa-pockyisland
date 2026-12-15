@@ -2,7 +2,7 @@
 
 > **Satu aplikasi untuk widget, panel, dock, dan dynamic island — di atas desktop yang sudah ada.**
 
-[![Phase](https://img.shields.io/badge/phase-1%20shell%20foundation-blue)](docs/PHASE1-CHECKLIST.md)
+[![Phase](https://img.shields.io/badge/phase-2%E2%80%B2%20widget%20engine-blue)](docs/PHASE2-CHECKLIST.md)
 [![Platform](https://img.shields.io/badge/platform-Linux%20X11%20(Mint%20XFCE)-informational)](#target-platform)
 [![Stack](https://img.shields.io/badge/stack-Tauri%20v2%20%C2%B7%20Rust%20%C2%B7%20TypeScript-blue)](#stack)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -19,29 +19,43 @@ and quality gates).
 
 ---
 
-## Status: Phase 1 — Shell Foundation
+## Status: Fase 2′ — Widget Engine + Konten Bawaan
 
-Phase 0 passed on the target machine (ADR-0001). Phase 1 now builds the
-production skeleton: versioned config, logging + Diagnostics, central window
-management on the primary monitor, tray PoKo, global shortcut, autostart, ACL
-per window — and CI for all of it. Widget engine + bundled content (Phase 2′),
-PoKo states + Quick Toggles (Phase 3′), Dock pinned + Launcher + Settings
-(Phase 4′) and Dock running + auto-hide (Phase 5′) are deliberately out of scope.
+Phase 0 passed on the target machine (ADR-0001). Phase 1 shipped the
+production skeleton (ADR-0004; manual checks M-1..M-3 pending). Fase 2′ now
+implements the product's core promise — **"add a widget = add a folder"**:
+manifest validation (D-05), one WebView per widget from `config.json`
+positions, per-widget permissions with a hardened `widget://` protocol and
+per-widget CSP (D-04), error isolation, file-watcher **hot reload** for
+widgets and themes, auto-slots for new folders, plus bundled content —
+5 widgets (Jam Analog, Cuaca, System Monitor, Music Controller, Calendar),
+the official `_template`, and 3 themes (`default`, `ios-glass`,
+`minimal-dark`). PoKo states + Quick Toggles (Fase 3′), Dock contents
+(Fase 4′–5′) stay out of scope (D-12).
 
 ```
-npm run build          # TypeScript strict + Vite (5 window entries)
-cargo test --all       # 38 domain unit tests
-cargo run              # the shell (needs an X11 session)
+npm run build                     # TypeScript strict + Vite (5 window entries)
+python3 scripts/check_widgets.py  # bundled widgets & themes must pass
+cargo test --all                 # 112 domain unit tests
+python3 scripts/gen-icons.py && cargo run   # the shell (needs an X11 session)
 ```
+
+Drop a folder with a valid `widget.json` into the widgets root while the
+shell runs — it appears on screen immediately, hot-reloaded, never
+requiring a rebuild. The two latent Phase 1 defects found on the way
+(orphaned `ipc` module, logging guard dropped after setup) are fixed and
+recorded in ADR-0006.
 
 The Phase 0 validation table is archived in
 [`docs/PHASE0-CHECKLIST.md`](docs/PHASE0-CHECKLIST.md); the gate itself
 (`./scripts/phase0-check.sh`) stays runnable and is still exercised in CI
 headless.
 
-**Start here →** [`docs/PHASE1-CHECKLIST.md`](docs/PHASE1-CHECKLIST.md) ·
+**Start here →** [`docs/PHASE2-CHECKLIST.md`](docs/PHASE2-CHECKLIST.md) ·
+Widget authors → [`docs/WIDGETS.md`](docs/WIDGETS.md) ·
+Theme authors → [`docs/THEMES.md`](docs/THEMES.md) ·
+Phase 1 → [`docs/PHASE1-CHECKLIST.md`](docs/PHASE1-CHECKLIST.md) ·
 Phase 0 archive → [`docs/PHASE0-CHECKLIST.md`](docs/PHASE0-CHECKLIST.md) ·
-Execution runbook → [`docs/PHASE0-RUNBOOK.md`](docs/PHASE0-RUNBOOK.md) ·
 Commands → [`COMMANDS.md`](COMMANDS.md) ·
 GitHub bootstrap → [`docs/GITHUB-SETUP.md`](docs/GITHUB-SETUP.md)
 
@@ -52,24 +66,31 @@ GitHub bootstrap → [`docs/GITHUB-SETUP.md`](docs/GITHUB-SETUP.md)
 ```
 .
 ├── Raa-PockyIsland.md          # Product charter v1.4 — decisions & scope
-├── COMMANDS.md                 # Copy-paste: gate → GitHub bootstrap → Phase 1
-├── src-tauri/                  # Phase 1 shell (lib raa_core + bin raa-pockyisland)
-├── src/                        # Phase 1 frontend (Vite + TS, one entry per window)
+├── COMMANDS.md                 # Copy-paste: gate → GitHub bootstrap → phases
+├── src-tauri/                  # Shell (lib raa_core + bin raa-pockyisland + widget_host)
+├── src/                        # Frontend (Vite + TS, one entry per window)
+├── widgets/                    # Bundled widgets + official _template (Fase 2′)
+├── themes/                     # Bundled themes: default, ios-glass, minimal-dark
 ├── docs/
-│   ├── PHASE0-CHECKLIST.md     # To-do / acceptance checklist (tick as you go)
-│   ├── PHASE0-RUNBOOK.md       # Local execution: build, run, capture evidence
+│   ├── PHASE2-CHECKLIST.md     # Fase 2′ acceptance checklist (tick as you go)
+│   ├── WIDGETS.md              # Widget contribution guide (manifest, izin, API)
+│   ├── THEMES.md               # Theme reference — full CSS variables
+│   ├── PHASE0-CHECKLIST.md     # Phase 0 archive
+│   ├── PHASE1-CHECKLIST.md     # Phase 1 archive
 │   ├── GITHUB-SETUP.md         # Terminal-only GitHub bootstrap, explained
 │   └── adr/                    # Architecture Decision Records
 ├── scripts/
 │   ├── phase0-check.sh         # Phase 0 gate runner (headless-capable)
+│   ├── check_widgets.py        # Bundled widget/theme validator (CI gate)
+│   ├── gen-icons.py            # PoKo tray icons (build-time, git-ignored)
 │   ├── bootstrap-repo.sh       # One-command GitHub bootstrap
 │   └── lib/                    # Shared shell helpers
 ├── spike/                      # Phase 0 probe (Rust, read-only, dependency-light)
 └── reports/                    # Probe output (local runs are git-ignored)
 ```
 
-"Not yet present" is now only true for `widgets/` and `themes/` — they arrive
-in Phase 2′ (widget engine + bundled content) per the charter (§10.3).
+Every folder under `widgets/` with a valid `widget.json` is a widget (D-05);
+`themes/` holds complete themes. Both are hot-reloaded without a rebuild.
 
 ## Stack
 
@@ -113,10 +134,13 @@ curl -fLOJ "https://<preview-host>/download/<relative/path/to/file>"
 
 ## Contributing
 
-Contributions open after Phase 1 establishes CI and the widget contract.
-Widgets are folders with a mandatory `widget.json` manifest (D-05); a widget
-without a valid manifest is not loaded. Read the security model in
-[`SECURITY.md`](SECURITY.md) before proposing anything that touches IPC.
+Widget contributions are open now: read
+[`docs/WIDGETS.md`](docs/WIDGETS.md) (structure, manifest, permissions,
+API, hot reload) and start from `widgets/_template/`. Themes follow
+[`docs/THEMES.md`](docs/THEMES.md). A widget without a valid manifest is
+not loaded — run `python3 scripts/check_widgets.py` before proposing
+anything, and read the security model in [`SECURITY.md`](SECURITY.md)
+before touching IPC.
 
 ## License
 
