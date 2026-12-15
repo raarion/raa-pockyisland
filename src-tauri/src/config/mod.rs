@@ -74,6 +74,11 @@ pub struct DockConfig {
     pub position: String,
     #[serde(default = "default_dock_mode")]
     pub dock_mode: String,
+    /// Tema tampilan Dock (Fase 2′, §9.7): folder `themes/<dock_theme>/dock.css`.
+    /// Aditif dengan default — tanpa bump versi (D-06: hanya perubahan semantik
+    /// yang butuh migrasi).
+    #[serde(default = "default_dock_theme")]
+    pub dock_theme: String,
     #[serde(default = "default_hover_margin")]
     pub hover_margin_px: u32,
     #[serde(default = "default_hide_delay")]
@@ -90,6 +95,10 @@ fn default_dock_mode() -> String {
     "auto_hide".to_string()
 }
 
+fn default_dock_theme() -> String {
+    "ios-glass".to_string()
+}
+
 fn default_hover_margin() -> u32 {
     4
 }
@@ -104,6 +113,7 @@ impl Default for DockConfig {
             enabled: true,
             position: default_dock_position(),
             dock_mode: default_dock_mode(),
+            dock_theme: default_dock_theme(),
             hover_margin_px: default_hover_margin(),
             hide_delay_ms: default_hide_delay(),
             pinned_apps: Vec::new(),
@@ -329,6 +339,18 @@ mod tests {
         assert_eq!(cfg.dock.hover_margin_px, 4);
         assert_eq!(cfg.dock.hide_delay_ms, 500);
         assert!(cfg.panel.shortcut.contains("Super"));
+        assert_eq!(cfg.dock.dock_theme, "ios-glass");
+    }
+
+    #[test]
+    fn dock_theme_is_optional_and_defaults_for_old_files() {
+        // config v1 tanpa dock_theme (berkas lama pra-Fase 2′) tetap valid.
+        let raw = r#"{
+            "config_version": 1,
+            "dock": { "enabled": true, "dock_mode": "always_visible" }
+        }"#;
+        let (cfg, _) = parse_and_validate(raw).unwrap();
+        assert_eq!(cfg.dock.dock_theme, "ios-glass");
     }
 
     #[test]
