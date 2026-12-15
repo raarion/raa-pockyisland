@@ -128,16 +128,16 @@ D-01, D-04, D-05, D-06, D-12, D-13, D-19. Keputusan arsitektur fase ini:
 
 - [ ] **N-1 🔴** `cargo run` — 5 widget bawaan tampil otomatis di kolom
   kanan monitor primer; posisi tertulis di `config.json` (`widgets[]`)
-- [ ] **N-2 🔴** Hot reload tanpa restart: (a) edit `style.css` widget →
+- [x] **N-2 🔴** Hot reload tanpa restart: (a) edit `style.css` widget →
   tampilan berubah; (b) edit `themes/default/variables.css` → semua
   jendela ikut; (c) drop folder widget baru → langsung muncul
-- [ ] **N-3 🔴** Izin ditegakkan: hapus `system:read` dari manifest
+- [x] **N-3 🔴** Izin ditegakkan: hapus `system:read` dari manifest
   `system-monitor` → widget menampilkan status ditolak, aplikasi tidak
   crash, pelanggaran tercatat di log; kembalikan manifest → pulih
-- [ ] **N-4 🔴** Widget bawaan berfungsi: jam berdetak; cuaca memuat
+- [x] **N-4 🔴** Widget bawaan berfungsi: jam berdetak; cuaca memuat
   (butuh internet); monitor menampilkan angka riil; music menampilkan
   pemutar aktif; kalender menandai hari ini
-- [ ] **N-5 🔴** Transparansi & tema: ganti `"theme": "minimal-dark"` di
+- [x] **N-5 🔴** Transparansi & tema: ganti `"theme": "minimal-dark"` di
   config → restart → seluruh UI (island, dock, widget) ikut gelap
 
 ---
