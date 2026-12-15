@@ -1,0 +1,17 @@
+{
+  "id": "music-controller",
+  "name": "Music Controller",
+  "version": "1.0.0",
+  "description": "Menampilkan lagu yang sedang diputar (MPRIS) — tampilan read-only di fase ini.",
+  "width": 320,
+  "height": 110,
+  "permissions": [
+    "mpris:read"
+  ],
+  "config_schema": {
+    "interval_ms": {
+      "type": "number",
+      "default": 2000
+    }
+  }
+}
