@@ -1,0 +1,15 @@
+{
+  "id": "my-widget",
+  "name": "Widget Saya",
+  "version": "0.1.0",
+  "description": "Template widget resmi Raa-PockyIsland — salin folder ini, ganti nama folder dan id, lalu kembangkan.",
+  "width": 220,
+  "height": 140,
+  "permissions": [],
+  "config_schema": {
+    "title": {
+      "type": "string",
+      "default": "Halo dari widget"
+    }
+  }
+}
