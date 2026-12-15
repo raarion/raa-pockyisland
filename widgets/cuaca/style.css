@@ -1,0 +1,52 @@
+/* Cuaca — mengikuti tema aktif; ikon digambar SVG inline (tanpa emoji). */
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  font: var(--text-body, 14px)/1.45 system-ui, sans-serif;
+  color: var(--text-strong, #17161d);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--gap-m, 12px);
+  background: var(--surface-glass, rgba(255, 255, 255, 0.55));
+  border: 1px solid var(--surface-border, rgba(0, 0, 0, 0.12));
+  border-radius: var(--radius-card, 14px);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-s, 8px);
+}
+
+.icon svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+
+.city {
+  font-size: var(--text-body, 14px);
+  font-weight: 600;
+}
+
+.temp {
+  margin: 0;
+  font-size: 33px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.muted {
+  margin: 0;
+  color: var(--text-muted, rgba(28, 27, 34, 0.62));
+  font-size: var(--text-small, 12px);
+}

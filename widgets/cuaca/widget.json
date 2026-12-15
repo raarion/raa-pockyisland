@@ -1,0 +1,25 @@
+{
+  "id": "cuaca",
+  "name": "Cuaca",
+  "version": "1.0.0",
+  "description": "Cuaca lokal saat ini via Open-Meteo (tanpa kunci API).",
+  "width": 320,
+  "height": 180,
+  "permissions": [
+    "network"
+  ],
+  "config_schema": {
+    "city": {
+      "type": "string",
+      "default": "Batam"
+    },
+    "lat": {
+      "type": "number",
+      "default": 1.0833
+    },
+    "lon": {
+      "type": "number",
+      "default": 104.0333
+    }
+  }
+}
