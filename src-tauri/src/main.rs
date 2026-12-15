@@ -1,17 +1,16 @@
-//! Raa-PockyIsland — Tauri v2 shell (Phase 1: Fondasi Shell, Config & Kualitas).
+//! Raa-PockyIsland — Tauri v2 shell.
 //!
-//! Charter §11, Phase 1 scope:
-//! - central window management for Island/Dock/Panel/Settings/Diagnostics
-//!   on the primary monitor,
-//! - config versioned + migration + backup + safe fallback (D-06),
-//! - logging `tracing` to the app data dir + basic Diagnostics (D-11),
-//! - tray icon PoKo, global shortcut, autostart,
-//! - deny-by-default Capabilities/ACL per window kind (D-04).
+//! Phase 1 (§11): struktur, config ter-versi, logging, jendela per-peran,
+//! tray PoKo, shortcut, autostart, ACL dua lapis.
+//! Fase 2′ (§11): widget engine — jendela per widget via protokol `widget://`,
+//! tema via `theme://`, hot reload watcher, izin per manifest (D-04/D-05).
 //!
-//! NOT in Phase 1 (scope freeze D-12): widget engine (Phase 2), PoKo states
-//! (Phase 3), Dock contents (Phase 4+).
+//! NOT in this phase (scope freeze D-12): PoKo states (Fase 3′), Dock contents
+//! (Fase 4′–5′), settings widget-toggle UI (Fase 4′).
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod widget_host;
 
 use std::sync::Mutex;
 
@@ -55,7 +54,13 @@ impl ShellState {
 }
 
 #[tauri::command]
-fn config_get(state: tauri::State<'_, ShellState>) -> Result<Config, String> {
+fn config_get(
+    window: tauri::WebviewWindow,
+    state: tauri::State<'_, ShellState>,
+) -> Result<Config, String> {
+    // Lapis kedua ACL (D-04) — jendela widget hanya boleh data miliknya
+    // lewat __RAA_WIDGET__, bukan seluruh config.
+    raa_core::ipc::check_caller(window.label(), raa_core::ipc::commands::CONFIG_GET)?;
     state
         .config
         .lock()
@@ -90,12 +95,26 @@ fn config_save(
 }
 
 #[tauri::command]
-fn diagnostics_snapshot(state: tauri::State<'_, ShellState>) -> serde_json::Value {
+fn diagnostics_snapshot(
+    app: AppHandle,
+    window: tauri::WebviewWindow,
+    state: tauri::State<'_, ShellState>,
+) -> Result<serde_json::Value, String> {
+    raa_core::ipc::check_caller(
+        window.label(),
+        raa_core::ipc::commands::DIAGNOSTICS_SNAPSHOT,
+    )?;
     let cfg = state
         .config
         .lock()
         .map(|c| c.clone())
         .unwrap_or_else(|_| Config::safe_default());
+    // Jumlah widget aktif = jendela widget yang benar-benar hidup (host),
+    // bukan sekadar slot enabled — lebih jujur saat ada widget gagal.
+    let active_widgets = app
+        .try_state::<widget_host::WidgetHost>()
+        .and_then(|h| h.active_widget_count())
+        .unwrap_or_else(|| cfg.widgets.iter().filter(|w| w.enabled).count());
     let log_lines = state
         .log_file
         .as_deref()
@@ -106,11 +125,11 @@ fn diagnostics_snapshot(state: tauri::State<'_, ShellState>) -> serde_json::Valu
         cfg.config_version,
         &state.config_outcome,
         &state.environment_snapshot(),
-        cfg.widgets.iter().filter(|w| w.enabled).count(),
+        active_widgets,
         state.log_file.as_deref().and_then(|p| p.to_str()),
         log_lines,
     );
-    serde_json::to_value(&snap).unwrap_or_default()
+    Ok(serde_json::to_value(&snap).unwrap_or_default())
 }
 
 fn main() {
@@ -121,10 +140,26 @@ fn main() {
             Some(vec!["--hidden"]),
         ))
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        // Protokol konten Fase 2′ (D-04): widget:// hanya melayani berkas di
+        // dalam folder widget yang bersangkutan; theme:// hanya .css tema.
+        .register_uri_scheme_protocol("widget", |ctx, request| {
+            match ctx.app_handle().try_state::<widget_host::WidgetHost>() {
+                Some(host) => widget_host::serve_widget(&host, &request),
+                None => widget_host::not_found_response(),
+            }
+        })
+        .register_uri_scheme_protocol("theme", |ctx, request| {
+            match ctx.app_handle().try_state::<widget_host::WidgetHost>() {
+                Some(host) => widget_host::serve_theme(&host, &request),
+                None => widget_host::not_found_response(),
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             config_get,
             config_save,
-            diagnostics_snapshot
+            diagnostics_snapshot,
+            widget_host::widget_system_stats,
+            widget_host::widget_mpris_state
         ])
         .setup(|app| {
             // ---- paths --------------------------------------------------
@@ -140,7 +175,12 @@ fn main() {
             // ---- config: read → validate → migrate → backup → fallback ---
             let (cfg, outcome) = config::load_or_default(&config_path);
             // logging AFTER paths exist; outcome lines go in via spans below.
-            let _guard = raa_core::diagnostics::log::init(&log_dir, cfg_debug());
+            // Guard DIPINDAHKAN ke state aplikasi: bila hanya di-binding lokal
+            // di scope setup, guard drop saat setup selesai dan SEMUA log
+            // setelahnya hilang (bug laten Fase 1 — diperbaiki Fase 2′).
+            if let Some(guard) = raa_core::diagnostics::log::init(&log_dir, cfg_debug()) {
+                app.manage(guard);
+            }
             let today_log = log_dir.join("raa-pockyisland.log");
 
             // ---- X11 provider (read-only) --------------------------------
@@ -190,6 +230,16 @@ fn main() {
                 log_file: Some(today_log),
             });
 
+            // ---- widget engine (Fase 2′, §9.5) -----------------------------
+            // Akar konten: mode dev (repo live) atau data aplikasi (seed).
+            let (widgets_root, themes_root) = widget_host::resolve_content_roots(&data_dir);
+            app.manage(widget_host::WidgetHost::new(
+                widgets_root.clone(),
+                themes_root.clone(),
+            ));
+            let active_widgets = widget_host::refresh_all_widgets(app.handle());
+            widget_host::start_watcher(app.handle().clone(), widgets_root, themes_root);
+
             // ---- windows (charter §10.4, D-07 primary monitor) ------------
             let monitor =
                 snapshot_env
@@ -228,6 +278,9 @@ fn main() {
                     .build(app)?;
             let dock_toggle =
                 MenuItemBuilder::with_id("toggle_dock", "Tampil/sembunyikan Dock").build(app)?;
+            let widgets_reload =
+                MenuItemBuilder::with_id("reload_widgets", "Muat ulang widget")
+                    .build(app)?;
             let quit_item = MenuItemBuilder::with_id("quit", "Keluar").build(app)?;
             let menu = MenuBuilder::new(app)
                 .item(&settings_item)
@@ -235,6 +288,7 @@ fn main() {
                 .separator()
                 .item(&island_toggle)
                 .item(&dock_toggle)
+                .item(&widgets_reload)
                 .separator()
                 .item(&quit_item)
                 .build()?;
@@ -248,6 +302,11 @@ fn main() {
                     "settings" => show_window(app, "settings"),
                     "toggle_island" => toggle_window(app, "island"),
                     "toggle_dock" => toggle_window(app, "dock"),
+                    "reload_widgets" => {
+                        tracing::info!("muat ulang widget dari tray");
+                        widget_host::close_all_widget_windows(app);
+                        widget_host::refresh_all_widgets(app);
+                    }
                     "quit" => {
                         tracing::info!("keluar dari tray");
                         app.exit(0);
@@ -278,7 +337,7 @@ fn main() {
             );
 
             tracing::info!(
-                "Raa-PockyIsland v{} siap — outcome config: {:?}",
+                "Raa-PockyIsland v{} siap — outcome config: {:?}, widget aktif: {active_widgets}",
                 raa_core::APP_VERSION,
                 outcome
             );

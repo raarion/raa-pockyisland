@@ -35,5 +35,10 @@ tauri-plugin-autostart = "2"
 # X11 read-only integration (compositor detection, monitor geometry).
 x11rb = { version = "0.13", features = ["randr"] }
 
+# Fase 2' — widget engine + built-in content (charter §11).
+notify = "8"                    # file watcher → hot reload widget/tema (§9.5)
+sysinfo = "0.33"                # System Monitor widget (izin `system:read`)
+zbus = { version = "5", features = ["blocking"] }  # MPRIS read (izin `mpris:read`)
+
 [dev-dependencies]
 tempfile = "3"
