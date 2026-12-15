@@ -1,0 +1,15 @@
+{
+  "id": "calendar",
+  "name": "Calendar",
+  "version": "1.0.0",
+  "description": "Kalender bulanan berbahasa Indonesia dengan penanda hari ini.",
+  "width": 260,
+  "height": 240,
+  "permissions": [],
+  "config_schema": {
+    "week_starts_monday": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}
