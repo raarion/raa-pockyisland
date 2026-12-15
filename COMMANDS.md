@@ -178,6 +178,36 @@ Setelah PR ini di-merge, Fase 1 tuntas di mesin target. Lanjut ke
 (`Raa-PockyIsland.md` §11; keputusan D-19,
 `docs/adr/ADR-0005-roadmap-consolidation.md`).
 
+## D2. Fase 2′ — Widget Engine + Konten Bawaan
+
+```bash
+git switch -c feat/phase-2-widget-engine
+npm install
+npm run build                      # TS strict + Vite
+python3 scripts/gen-icons.py       # ikon tray (build-time, tidak di-commit)
+python3 scripts/check_widgets.py  # widget & tema bawaan harus lolos
+
+# Gate lokal (yang sama dengan CI):
+cargo fmt --all --check
+cargo clippy --all-targets -- -D warnings
+cargo test --all
+bash -n scripts/*.sh scripts/lib/*.sh
+python3 scripts/check_widgets.py
+
+# Jalankan + uji manual widget (lihat docs/PHASE2-CHECKLIST.md §G, N-1..N-5):
+cargo run
+#   - 5 widget bawaan tampil otomatis (auto-slot, tertulis ke config.json)
+#   - edit widgets/<id>/style.css  → tampilan berubah tanpa restart
+#   - drop folder widget baru      → langsung muncul
+#   - tray PoKo → "Muat ulang widget" → rescan penuh
+#   - log: ~/.local/share/io.github.raa.pockyisland/logs/raa-pockyisland.log*
+```
+
+Panduan menulis widget sendiri: `docs/WIDGETS.md`; tema: `docs/THEMES.md`.
+Setelah PR ini di-merge dan N-1..N-5 lulus di mesin target, lanjut ke
+**Fase 3′ — PoKo Island + Quick Toggles + Kerangka Panel** sesuai
+roadmap v1.4 (`Raa-PockyIsland.md` §11).
+
 ## D-lama. Siap untuk Fase 1 (arsip)
 
 Prasyarat masuk Fase 1 **semua** harus terpenuhi:
@@ -243,13 +273,13 @@ curl -sS -X PUT \
 # 4. Label contoh
 curl -sS -X POST -H "Authorization: Bearer $TOKEN" \
   -H "Accept: application/vnd.github+json" \
-  "https://api.github.com/repos/$OWNER/raa-pockyisland/labels" \
+  https://api.github.com/repos/$OWNER/raa-pockyisland/labels \
   -d '{"name":"phase-0","color":"fef2c0","description":"Validasi teknis & bootstrap"}'
 
 # 5. Issue contoh
 curl -sS -X POST -H "Authorization: Bearer $TOKEN" \
   -H "Accept: application/vnd.github+json" \
-  "https://api.github.com/repos/$OWNER/raa-pockyisland/issues" \
+  https://api.github.com/repos/$OWNER/raa-pockyisland/issues \
   -d '{"title":"[Fase 0] Jalankan probe validasi di mesin target",
        "body":"Lihat docs/PHASE0-CHECKLIST.md","labels":["phase-0","quality-gate"]}'
 ```
@@ -261,12 +291,12 @@ curl -sS -X POST -H "Authorization: Bearer $TOKEN" \
 | Gejala | Solusi |
 | :--- | :--- |
 | `DISPLAY tidak diset` | Jalankan di terminal desktop, atau pakai `--headless` |
-| `xvfb-run` tidak ada | `sudo apt install xvfb` |
+| `xvfb-run tidak ada` | `sudo apt install xvfb` |
 | `cargo fmt: no such command` | `rustup component add rustfmt clippy` |
 | `HTTP 401 Bad credentials` | Token salah/kedaluwarsa — buat ulang |
 | Branch protection gagal | Repo privat di akun Free tidak mendukung; lanjutkan, ini diharapkan |
 | Push ditolak non-fast-forward | `git pull --rebase origin main` lalu push ulang |
-| CI merah di `cargo fmt` | `cd spike && cargo fmt --all && git commit -am "style: fmt"` |
+| CI merah di `cargo fmt` | `cd spike && cargo fmt --all && git commit -am "style: fmt" |
 
 ---
 
