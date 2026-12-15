@@ -1,0 +1,77 @@
+/* Calendar — nama bulan/hari Indonesia; warna dari tema aktif. */
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  font: var(--text-body, 14px)/1.45 system-ui, sans-serif;
+  color: var(--text-strong, #17161d);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-s, 8px);
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--gap-m, 12px);
+  background: var(--surface-glass, rgba(255, 255, 255, 0.55));
+  border: 1px solid var(--surface-border, rgba(0, 0, 0, 0.12));
+  border-radius: var(--radius-card, 14px);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: var(--text-body, 14px);
+}
+
+.nav {
+  border: none;
+  background: transparent;
+  color: var(--text-muted, rgba(28, 27, 34, 0.62));
+  font-size: 16px;
+  line-height: 1;
+  padding: 2px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.nav:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--text-strong, #17161d);
+}
+
+.grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--text-small, 12px);
+}
+
+.grid th {
+  color: var(--text-muted, rgba(28, 27, 34, 0.62));
+  font-weight: 600;
+  padding: 2px 0 6px;
+}
+
+.grid td {
+  text-align: center;
+  padding: 2px 0;
+  border-radius: 8px;
+}
+
+.grid td.dim {
+  color: var(--text-muted, rgba(28, 27, 34, 0.62));
+  opacity: 0.45;
+}
+
+.grid td.today {
+  background: var(--poko-accent, #f5a0ac);
+  color: var(--poko-ink, #1c1b22);
+  font-weight: 700;
+  border-radius: 999px;
+}

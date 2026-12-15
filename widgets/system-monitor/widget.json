@@ -1,0 +1,17 @@
+{
+  "id": "system-monitor",
+  "name": "System Monitor",
+  "version": "1.0.0",
+  "description": "Beban CPU dan pemakaian RAM sistem — data dari backend Rust.",
+  "width": 260,
+  "height": 150,
+  "permissions": [
+    "system:read"
+  ],
+  "config_schema": {
+    "interval_ms": {
+      "type": "number",
+      "default": 2000
+    }
+  }
+}

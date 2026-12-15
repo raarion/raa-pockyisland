@@ -1,0 +1,53 @@
+/*
+ * Tema "Minimal Dark" — gelap datar, tanpa bayangan (charter §9.7).
+ * Seluruh set variabel (tema berdiri sendiri) — docs/THEMES.md.
+ */
+
+:root {
+  /* Identitas */
+  --poko-accent: #e8a7ad;
+  --poko-accent-strong: #d98a93;
+  --poko-ink: #f4f2f4;
+  --poko-paper: #17171c;
+
+  /* Permukaan gelap */
+  --surface-glass: rgba(24, 24, 30, 0.82);
+  --surface-glass-strong: rgba(20, 20, 26, 0.94);
+  --surface-solid: #1d1d24;
+  --surface-border: rgba(255, 255, 255, 0.14);
+
+  /* Dock — gelap datar, garis tipis, tanpa bayangan */
+  --dock-rail-bg: rgba(20, 20, 26, 0.92);
+  --dock-rail-border: rgba(255, 255, 255, 0.16);
+  --dock-rail-radius: 12px;
+  --dock-rail-shadow: none;
+  --dock-icon-size: 34px;
+  --dock-indicator: #e8a7ad;
+  --dock-slot-bg: rgba(255, 255, 255, 0.05);
+
+  /* Geometri */
+  --radius-pill: 999px;
+  --radius-card: 10px;
+  --gap-xs: 4px;
+  --gap-s: 8px;
+  --gap-m: 12px;
+  --gap-l: 20px;
+
+  /* Tipografi terang di atas gelap */
+  --text-body: 14px;
+  --text-small: 12px;
+  --text-tiny: 10px;
+  --text-strong: #f4f2f4;
+  --text-muted: rgba(244, 242, 244, 0.6);
+
+  /* Gerak */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 120ms;
+  --dur-mid: 220ms;
+}
+
+:root[data-solid-mode="true"] {
+  --surface-glass: var(--surface-solid);
+  --surface-glass-strong: var(--surface-solid);
+  --dock-rail-bg: var(--surface-solid);
+}

@@ -1,0 +1,29 @@
+/* Gaya widget. Variabel warna/radius/font berasal dari tema aktif
+   (theme://<nama>/variables.css) yang dipasang oleh script.js —
+   gunakan var(--...) agar widget ikut berganti tema tanpa rebuild. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--gap-s, 8px);
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--gap-m, 12px);
+  background: var(--surface-glass, rgba(255, 255, 255, 0.55));
+  border: 1px solid var(--surface-border, rgba(0, 0, 0, 0.12));
+  border-radius: var(--radius-card, 14px);
+  color: var(--text-strong, #17161d);
+  font: var(--text-body, 14px)/1.45 system-ui, sans-serif;
+}
+
+.muted {
+  margin: 0;
+  color: var(--text-muted, rgba(28, 27, 34, 0.62));
+  font-size: var(--text-small, 12px);
+}
+
+#title {
+  margin: 0;
+  font-size: var(--text-body, 14px);
+}

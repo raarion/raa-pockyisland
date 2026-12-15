@@ -1,0 +1,15 @@
+{
+  "id": "jam-analog",
+  "name": "Jam Analog",
+  "version": "1.0.0",
+  "description": "Jam analog PoKo — widget bukti konsep pertama, tanpa izin khusus.",
+  "width": 220,
+  "height": 220,
+  "permissions": [],
+  "config_schema": {
+    "show_seconds": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

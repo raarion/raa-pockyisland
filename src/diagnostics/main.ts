@@ -3,6 +3,7 @@
  * monitor, config outcome, widget count, log tail — one snapshot command.
  */
 import { diagnosticsSnapshot, type DiagnosticsSnapshot } from "../shared/ipc";
+import { watchTheme } from "../shared/theme";
 
 function describeCompositor(c: DiagnosticsSnapshot["environment"]["compositor"]): string {
   if (c === null) return "tidak tersedia";
@@ -54,4 +55,5 @@ async function main(): Promise<void> {
   }
 }
 
+void watchTheme();
 void main();

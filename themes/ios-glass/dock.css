@@ -1,0 +1,39 @@
+/*
+ * Tema dock "iOS Glass" — kaca putih pekat ala dock iPhone/iPad:
+ * ikon besar, radius besar, bayangan lembut, indikator titik biru.
+ */
+
+.rail {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-m);
+  height: 88%;
+  padding: 0 var(--gap-l);
+  background: var(--dock-rail-bg);
+  border: 1px solid var(--dock-rail-border);
+  border-radius: var(--dock-rail-radius);
+  box-shadow: var(--dock-rail-shadow);
+  backdrop-filter: blur(18px);
+}
+
+.slot {
+  width: var(--dock-icon-size);
+  height: var(--dock-icon-size);
+  border-radius: 12px;
+  background: var(--dock-slot-bg);
+  transition: transform var(--dur-fast) var(--ease-spring);
+}
+
+.slot:hover {
+  transform: translateY(-6px) scale(1.08);
+}
+
+.slot.running::after {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 5px;
+  margin: 3px auto 0;
+  border-radius: 50%;
+  background: var(--dock-indicator);
+}

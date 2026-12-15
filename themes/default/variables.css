@@ -1,0 +1,56 @@
+/*
+ * Tema "default" — identitas PoKo (charter §9.7, Fase 2′).
+ * Variabel lengkap: setiap tema menyertakan SELURUH set agar tema berdiri
+ * sendiri (widget memuat hanya berkas ini). Lihat docs/THEMES.md.
+ */
+
+:root {
+  /* Identitas PoKo */
+  --poko-accent: #f5a0ac;
+  --poko-accent-strong: #e2758a;
+  --poko-ink: #1c1b22;
+  --poko-paper: #f7f5f2;
+
+  /* Permukaan — transparan saat compositor aktif; mode solid (D-08)
+     mengganti via [data-solid-mode="true"] di bawah. */
+  --surface-glass: rgba(255, 255, 255, 0.55);
+  --surface-glass-strong: rgba(255, 255, 255, 0.78);
+  --surface-solid: #efece7;
+  --surface-border: rgba(0, 0, 0, 0.12);
+
+  /* Dock (§9.3 — tampilan Dock dikendalikan dock.css tema ini) */
+  --dock-rail-bg: rgba(255, 255, 255, 0.72);
+  --dock-rail-border: rgba(0, 0, 0, 0.12);
+  --dock-rail-radius: 999px;
+  --dock-rail-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+  --dock-icon-size: 34px;
+  --dock-indicator: var(--poko-accent-strong);
+  --dock-slot-bg: rgba(0, 0, 0, 0.06);
+
+  /* Geometri */
+  --radius-pill: 999px;
+  --radius-card: 14px;
+  --gap-xs: 4px;
+  --gap-s: 8px;
+  --gap-m: 12px;
+  --gap-l: 20px;
+
+  /* Tipografi */
+  --text-body: 14px;
+  --text-small: 12px;
+  --text-tiny: 10px;
+  --text-strong: #17161d;
+  --text-muted: rgba(28, 27, 34, 0.62);
+
+  /* Gerak */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 120ms;
+  --dur-mid: 220ms;
+}
+
+/* Mode solid: compositor mati (D-08) — tanpa transparansi. */
+:root[data-solid-mode="true"] {
+  --surface-glass: var(--surface-solid);
+  --surface-glass-strong: var(--surface-solid);
+  --dock-rail-bg: var(--surface-solid);
+}

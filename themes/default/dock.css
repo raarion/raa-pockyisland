@@ -1,0 +1,35 @@
+/*
+ * Tema Dock "default" — rel kaca lembut, gaya Fase 1 (charter §9.3).
+ * Konten Dock (ikon pinned/running) datang di Fase 4′–5′; berkas ini
+ * mengendalikan tampilan relnya dari sekarang.
+ */
+
+.rail {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-s);
+  height: 80%;
+  padding: 0 var(--gap-m);
+  background: var(--dock-rail-bg);
+  border: 1px solid var(--dock-rail-border);
+  border-radius: var(--dock-rail-radius);
+  box-shadow: var(--dock-rail-shadow);
+}
+
+.slot {
+  width: var(--dock-icon-size);
+  height: var(--dock-icon-size);
+  border-radius: 10px;
+  background: var(--dock-slot-bg);
+}
+
+/* Indikator titik untuk aplikasi berjalan — dipakai Fase 5′. */
+.slot.running::after {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 4px;
+  margin: 2px auto 0;
+  border-radius: 50%;
+  background: var(--dock-indicator);
+}

@@ -3,6 +3,14 @@
 //! v1 ships the X11 implementation only; the trait exists so the Wayland
 //! path (Phase 10) can be added without touching consumers. Everything here
 //! is **read-only**: detection, never mutation.
+//!
+//! Fase 2′ menambah `stats` (System Monitor) dan `mpris` (Music) — sumber
+//! data widget bawaan di balik izin `system:read` / `mpris:read`.
+
+pub mod mpris;
+pub mod stats;
+
+pub use stats::SystemStats;
 
 use std::fmt;
 

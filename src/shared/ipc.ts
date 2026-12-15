@@ -11,6 +11,7 @@ export interface AppConfig {
     enabled: boolean;
     position: string;
     dock_mode: string;
+    dock_theme: string;
     hover_margin_px: number;
     hide_delay_ms: number;
     pinned_apps: string[];
