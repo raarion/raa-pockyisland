@@ -4,6 +4,7 @@
 pub mod config;
 pub mod diagnostics;
 pub mod dock;
+pub mod ipc;
 pub mod island;
 pub mod system;
 pub mod widgets;
