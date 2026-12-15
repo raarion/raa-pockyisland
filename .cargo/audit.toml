@@ -1,0 +1,15 @@
+# cargo-audit configuration
+#
+# zbus 5 (MPRIS read-only, izin `mpris:read` — ADR-0006 §2.8) bergantung
+# transitif pada zbus_names/zvariant yang ditandai "unmaintained" oleh
+# RUSTSEC (2026-10-16). Ini BUKAN kerentanan keamanan — hanya status
+# maintenance crate. zbus 5 adalah versi stabil terakhir yang mendukung
+# fitur `blocking` yang kita pakai; upgrade ke zbus 6+ dievaluasi di
+# fase hardening (Fase 6′) bila API sudah stabil.
+
+[advisories]
+ignore = [
+    "RUSTSEC-2026-0370",  # zvariant unmaintained (transitive via zbus 5)
+    "RUSTSEC-2026-0371",  # zbus_names unmaintained (transitive via zbus 5)
+    "RUSTSEC-2026-0372",  # zvariant_derive unmaintained (transitive via zbus 5)
+]
