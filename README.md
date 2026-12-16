@@ -46,6 +46,11 @@ requiring a rebuild. The two latent Phase 1 defects found on the way
 (orphaned `ipc` module, logging guard dropped after setup) are fixed and
 recorded in ADR-0006.
 
+**Arah saat ini — Pra-Fase 3′:** konsolidasi "semua adalah widget" dan pelunasan
+temuan uji mesin target dicatat di
+[`docs/adr/ADR-0007-pra-fase-3-konsolidasi-widget.md`](docs/adr/ADR-0007-pra-fase-3-konsolidasi-widget.md);
+Fase 3′ dimulai setelah gerbang di sana lulus.
+
 The Phase 0 validation table is archived in
 [`docs/PHASE0-CHECKLIST.md`](docs/PHASE0-CHECKLIST.md); the gate itself
 (`./scripts/phase0-check.sh`) stays runnable and is still exercised in CI
