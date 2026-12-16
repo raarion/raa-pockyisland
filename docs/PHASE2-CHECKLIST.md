@@ -126,7 +126,7 @@ D-01, D-04, D-05, D-06, D-12, D-13, D-19. Keputusan arsitektur fase ini:
 > penghalang masuk Fase 3′ — semua item di bawah harus lulus di log dan
 > mata Anda sendiri.
 
-- [ ] **N-1 🔴** `cargo run` — 5 widget bawaan tampil otomatis di kolom
+- [x] **N-1 🔴** `cargo run` — 5 widget bawaan tampil otomatis di kolom
   kanan monitor primer; posisi tertulis di `config.json` (`widgets[]`)
 - [x] **N-2 🔴** Hot reload tanpa restart: (a) edit `style.css` widget →
   tampilan berubah; (b) edit `themes/default/variables.css` → semua
@@ -137,7 +137,7 @@ D-01, D-04, D-05, D-06, D-12, D-13, D-19. Keputusan arsitektur fase ini:
 - [x] **N-4 🔴** Widget bawaan berfungsi: jam berdetak; cuaca memuat
   (butuh internet); monitor menampilkan angka riil; music menampilkan
   pemutar aktif; kalender menandai hari ini
-- [x] **N-5 🔴** Transparansi & tema: ganti `"theme": "minimal-dark"` di
+- [ ] **N-5 🔴** Transparansi & tema: ganti `"theme": "minimal-dark"` di
   config → restart → seluruh UI (island, dock, widget) ikut gelap
 
 ---
